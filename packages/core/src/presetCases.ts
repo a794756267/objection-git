@@ -3,10 +3,10 @@ import type { CaseInput, Locale, TrialScript } from './types.js';
 
 export interface PresetCaseDescriptor {
   id: string;
-  badge: { en: string; zh: string };
-  title: { en: string; zh: string };
-  subtitle: { en: string; zh: string };
-  difficulty: { en: string; zh: string };
+  badge: { en: string; zh: string; ja: string };
+  title: { en: string; zh: string; ja: string };
+  subtitle: { en: string; zh: string; ja: string };
+  difficulty: { en: string; zh: string; ja: string };
   input: CaseInput;
 }
 
@@ -91,13 +91,14 @@ diff --git a/src/config/httpAgent.ts b/src/config/httpAgent.ts
 export const PRESET_CASES: PresetCaseDescriptor[] = [
   {
     id: 'midnight-hotfix',
-    badge: { en: 'CASE #001 · CLASSIC', zh: '案件 #001 · 经典名场面' },
-    title: { en: 'The 3:14 AM Payment Hotfix', zh: '凌晨三点的支付热修惨案' },
+    badge: { en: 'CASE #001 · CLASSIC', zh: '案件 #001 · 经典名场面', ja: '事件 #001 · 古典的名場面' },
+    title: { en: 'The 3:14 AM Payment Hotfix', zh: '凌晨三点的支付热修惨案', ja: '午前 3 時 14 分の決済ホットフィックス惨事' },
     subtitle: {
       en: 'Hardcoded Stripe key + empty catch block returning HTTP 200 on payment crashes.',
       zh: '明文写死支付密钥 + 空 catch 块静默吞异常，炸了还微笑返回 ok: true。',
+      ja: '平文の決済キーを直書き + 空 catch ブロックで例外を黙殺——障害時もニッコリ ok: true を返します。',
     },
-    difficulty: { en: 'GUILTY SPEEDRUN', zh: '重罪速通' },
+    difficulty: { en: 'GUILTY SPEEDRUN', zh: '重罪速通', ja: '重罪スピードラン' },
     input: {
       source: 'preset',
       title: 'The 3:14 AM Payment Hotfix',
@@ -110,13 +111,14 @@ export const PRESET_CASES: PresetCaseDescriptor[] = [
   },
   {
     id: 'vibe-coded-auth',
-    badge: { en: 'CASE #002 · VIBE CODING', zh: '案件 #002 · VIBE CODING 翻车' },
-    title: { en: 'The Vibe-Coded Auth Disaster', zh: '纯 Vibe Coding 鉴权大灾难' },
+    badge: { en: 'CASE #002 · VIBE CODING', zh: '案件 #002 · VIBE CODING 翻车', ja: '事件 #002 · VIBE CODING 爆四散' },
+    title: { en: 'The Vibe-Coded Auth Disaster', zh: '纯 Vibe Coding 鉴权大灾难', ja: 'Vibe Coding 認証の大惨事' },
     subtitle: {
       en: 'SQL injection, plaintext admin password backdoor, blanket eslint-disable & raw XSS.',
       zh: '手拼 SQL 注入、明文后门密码、全局 eslint-disable 与 dangerouslySetInnerHTML 五毒俱全。',
+      ja: '手書き SQL インジェクション、平文バックドアパスワード、全体 eslint-disable に生 HTML 注入まで五毒そろい踏み。',
     },
-    difficulty: { en: 'CRITICAL HAZARD', zh: '高危死刑' },
+    difficulty: { en: 'CRITICAL HAZARD', zh: '高危死刑', ja: '重大危険物' },
     input: {
       source: 'preset',
       title: 'The Vibe-Coded Auth Disaster',
@@ -129,13 +131,14 @@ export const PRESET_CASES: PresetCaseDescriptor[] = [
   },
   {
     id: 'friday-cleanup',
-    badge: { en: 'CASE #003 · FRIDAY 5PM', zh: '案件 #003 · 周五下班强推' },
-    title: { en: 'The Friday 5 PM "CI Fix"', zh: '周五五点的“修绿 CI”悬案' },
+    badge: { en: 'CASE #003 · FRIDAY 5PM', zh: '案件 #003 · 周五下班强推', ja: '事件 #003 · 金曜 17 時の強行 push' },
+    title: { en: 'The Friday 5 PM "CI Fix"', zh: '周五五点的“修绿 CI”悬案', ja: '金曜 17 時の「CI 修正」未解決事件' },
     subtitle: {
       en: 'Deleted billing assertions, test.skip, disabled TLS verification & raw eval().',
       zh: '顺手删掉计费测试断言、test.skip 掩耳盗铃、关闭 TLS 校验还送一个 eval()。',
+      ja: '課金テストのアサーションを削除、test.skip で自己欺瞞、TLS 検証を無効化、さらに eval() をおまけ付き。',
     },
-    difficulty: { en: 'CONTEMPT OF CI', zh: '藐视 CI 罪' },
+    difficulty: { en: 'CONTEMPT OF CI', zh: '藐视 CI 罪', ja: 'CI 侮辱罪' },
     input: {
       source: 'preset',
       title: 'The Friday 5 PM "CI Fix"',

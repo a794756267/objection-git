@@ -18,7 +18,9 @@ export interface CliOptions {
 
 export function detectDefaultLocale(): Locale {
   const envLang = (process.env.LC_ALL || process.env.LANG || '').toLowerCase();
-  return envLang.startsWith('zh') ? 'zh' : 'en';
+  if (envLang.startsWith('zh')) return 'zh';
+  if (envLang.startsWith('ja')) return 'ja';
+  return 'en';
 }
 
 export function parseCliArgs(argv: string[], defaultCwd = process.cwd()): CliOptions {
@@ -60,7 +62,7 @@ export function parseCliArgs(argv: string[], defaultCwd = process.cwd()): CliOpt
       opts.pr = argv[++i];
     } else if (arg === '--lang' && argv[i + 1]) {
       const val = argv[++i].toLowerCase();
-      opts.lang = val.startsWith('zh') ? 'zh' : 'en';
+      opts.lang = val.startsWith('zh') ? 'zh' : val.startsWith('ja') ? 'ja' : 'en';
     } else if (arg === '--port' && argv[i + 1]) {
       const parsed = Number.parseInt(argv[++i], 10);
       if (Number.isFinite(parsed) && parsed > 0 && parsed < 65536) {
@@ -88,7 +90,7 @@ Options:
   --ci, --terminal      Run courtroom verdict directly in terminal (no browser)
   --markdown, --md      Output verdict as GitHub PR-ready Markdown
   --fail-on-guilty      Exit with status code 1 if verdict is GUILTY
-  --lang <en|zh>        Courtroom language (en or zh)
+  --lang <en|zh|ja>     Courtroom language (en, zh, or ja)
   --port <number>       Port for local pixel courtroom server (default: 4173)
   --no-open             Start local server without launching browser
   --cwd <path>          Target Git repository directory

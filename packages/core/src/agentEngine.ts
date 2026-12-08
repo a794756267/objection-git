@@ -214,7 +214,7 @@ export async function runMultiAgentTrial(
   }
 
   const names = getRoleNames(locale);
-  const langName = locale === 'zh' ? 'Simplified Chinese (简体中文)' : 'English';
+  const langName = locale === 'zh' ? 'Simplified Chinese (简体中文)' : locale === 'ja' ? 'Japanese (日本語)' : 'English';
   const parsed = parseUnifiedDiff(input.diff);
   const compactDiff = buildCompactDiffSummary(parsed, 7500);
   const staticEvidence = runForensicAnalysis(parsed, baseline.metadata, locale);
@@ -226,13 +226,15 @@ export async function runMultiAgentTrial(
   const trace: AgentTraceEntry[] = [
     {
       stage: 'clerk',
-      roleLabel: locale === 'zh' ? '法医书记员 (静态预检)' : 'Forensic Clerk',
+      roleLabel: locale === 'zh' ? '法医书记员 (静态预检)' : locale === 'ja' ? '法医書記官 (静的プリスクリーニング)' : 'Forensic Clerk',
       modelLabel: 'Static Forensics v1',
       status: 'done',
       summary:
         locale === 'zh'
           ? `解析 ${parsed.files.length} 个文件，初筛 ${staticEvidence.length} 条证物`
-          : `Parsed ${parsed.files.length} files, pre-flagged ${staticEvidence.length} exhibits`,
+          : locale === 'ja'
+            ? `${parsed.files.length} ファイルを解析し、証拠品 ${staticEvidence.length} 件を一次スクリーニング`
+            : `Parsed ${parsed.files.length} files, pre-flagged ${staticEvidence.length} exhibits`,
       durationMs: 2,
     },
     {
@@ -240,21 +242,24 @@ export async function runMultiAgentTrial(
       roleLabel: names.prosecutor,
       modelLabel: `${pModel.provider}:${pModel.model}`,
       status: 'pending',
-      summary: locale === 'zh' ? '等待检方起草起诉书...' : 'Waiting to draft indictment...',
+      summary:
+        locale === 'zh' ? '等待检方起草起诉书...' : locale === 'ja' ? '検事による起訴状の起草待ち...' : 'Waiting to draft indictment...',
     },
     {
       stage: 'defense',
       roleLabel: names.defense,
       modelLabel: `${dModel.provider}:${dModel.model}`,
       status: 'pending',
-      summary: locale === 'zh' ? '等待辩方审阅指控...' : 'Waiting to cross-examine...',
+      summary:
+        locale === 'zh' ? '等待辩方审阅指控...' : locale === 'ja' ? '弁護側による反対尋問の準備待ち...' : 'Waiting to cross-examine...',
     },
     {
       stage: 'judge',
       roleLabel: names.judge,
       modelLabel: `${jModel.provider}:${jModel.model}`,
       status: 'pending',
-      summary: locale === 'zh' ? '等待大法官最终裁决...' : 'Waiting to deliberate verdict...',
+      summary:
+        locale === 'zh' ? '等待大法官最终裁决...' : locale === 'ja' ? '裁判長による最終評議待ち...' : 'Waiting to deliberate verdict...',
     },
   ];
   const emit = () => options?.onProgress?.(trace.map((t) => ({ ...t })));
@@ -269,7 +274,12 @@ export async function runMultiAgentTrial(
     // STAGE 2: Prosecutor Agent
     const tP = Date.now();
     trace[1].status = 'running';
-    trace[1].summary = locale === 'zh' ? '正在翻查 Diff 漏洞并磨刀起诉...' : 'Auditing diff & drafting sharp indictment...';
+    trace[1].summary =
+      locale === 'zh'
+        ? '正在翻查 Diff 漏洞并磨刀起诉...'
+        : locale === 'ja'
+          ? 'diff の穴を探し、起訴状の刃を研いでいます...'
+          : 'Auditing diff & drafting sharp indictment...';
     emit();
 
     const pRaw = await callLLMProvider(
@@ -319,13 +329,20 @@ Provide 2 to 4 accusations (or 1 reluctant minor nitpick if code is spotless).`,
     trace[1].summary =
       locale === 'zh'
         ? `提出 ${pParsed.accusations.length} 项正式控罪`
-        : `Filed ${pParsed.accusations.length} formal charges`;
+        : locale === 'ja'
+          ? `正式な告訴を ${pParsed.accusations.length} 件提起`
+          : `Filed ${pParsed.accusations.length} formal charges`;
     emit();
 
     // STAGE 3: Defense Agent
     const tD = Date.now();
     trace[2].status = 'running';
-    trace[2].summary = locale === 'zh' ? '正在替开发者紧急起草辩护词...' : 'Scrambling to defend the developer...';
+    trace[2].summary =
+      locale === 'zh'
+        ? '正在替开发者紧急起草辩护词...'
+        : locale === 'ja'
+          ? '開発者のために弁護状を急いで起草しています...'
+          : 'Scrambling to defend the developer...';
     emit();
 
     const dRaw = await callLLMProvider(
@@ -370,13 +387,20 @@ Return strict JSON matching:
     trace[2].summary =
       locale === 'zh'
         ? `提交 ${dParsed.rebuttals.length} 项当庭辩护陈述`
-        : `Submitted ${dParsed.rebuttals.length} courtroom rebuttals`;
+        : locale === 'ja'
+          ? `法廷での反論を ${dParsed.rebuttals.length} 件提出`
+          : `Submitted ${dParsed.rebuttals.length} courtroom rebuttals`;
     emit();
 
     // STAGE 4: Judge Agent
     const tJ = Date.now();
     trace[3].status = 'running';
-    trace[3].summary = locale === 'zh' ? '大法官正在权衡双方质证并量刑...' : 'Deliberating final verdict & sentence...';
+    trace[3].summary =
+      locale === 'zh'
+        ? '大法官正在权衡双方质证并量刑...'
+        : locale === 'ja'
+          ? '裁判長が双方の主張を吟味し、量刑を評議しています...'
+          : 'Deliberating final verdict & sentence...';
     emit();
 
     const jRaw = await callLLMProvider(
@@ -465,7 +489,9 @@ Return strict JSON matching:
       text:
         locale === 'zh'
           ? `肃静！最高代码法院多智能体合议庭正式开庭审理 [${baseline.verdict.caseNumber}]：《${baseline.metadata.title}》！`
-          : `Order! The Multi-Agent Supreme Code Court is now in session for Case [${baseline.verdict.caseNumber}]: "${baseline.metadata.title}"!`,
+          : locale === 'ja'
+            ? `静粛に！最高コード裁判所マルチエージェント合議部、事件 [${baseline.verdict.caseNumber}]：「${baseline.metadata.title}」の公判を開廷します！`
+            : `Order! The Multi-Agent Supreme Code Court is now in session for Case [${baseline.verdict.caseNumber}]: "${baseline.metadata.title}"!`,
     });
 
     addBeat({
@@ -519,19 +545,27 @@ Return strict JSON matching:
                   prompt:
                     locale === 'zh'
                       ? `针对多智能体交锋焦点「${acc.title}」，您作为主审法官支持哪一方？`
-                      : `Your Honor, who wins this exchange on "${acc.title}"?`,
-                  sustainLabel: locale === 'zh' ? '采纳检方指控 (-8 清白)' : 'Sustain Prosecutor (-8)',
-                  overruleLabel: locale === 'zh' ? '支持辩方反驳 (+8 清白)' : 'Support Defense (+8)',
+                      : locale === 'ja'
+                        ? `マルチエージェント攻防の焦点「${acc.title}」——裁判長としてどちらの主張を認めますか？`
+                        : `Your Honor, who wins this exchange on "${acc.title}"?`,
+                  sustainLabel:
+                    locale === 'zh' ? '采纳检方指控 (-8 清白)' : locale === 'ja' ? '検事の指控を採用 (-8)' : 'Sustain Prosecutor (-8)',
+                  overruleLabel:
+                    locale === 'zh' ? '支持辩方反驳 (+8 清白)' : locale === 'ja' ? '弁護側の反論を支持 (+8)' : 'Support Defense (+8)',
                   sustainDelta: -8,
                   overruleDelta: 8,
                   sustainReply:
                     locale === 'zh'
                       ? '大法官记录在案：检方证据扎实，辩解无效！'
-                      : 'Judge Turing: Noted! The prosecution’s point stands firm!',
+                      : locale === 'ja'
+                        ? '裁判長、記録に採用：検側の証拠は確かで、弁解は無効！'
+                        : 'Judge Turing: Noted! The prosecution’s point stands firm!',
                   overruleReply:
                     locale === 'zh'
                       ? '大法官记录在案：辩方言之有理，酌情采纳！'
-                      : 'Judge Turing: Fair counter-argument! Granted leniency.',
+                      : locale === 'ja'
+                        ? '裁判長、記録に採用：弁護側の反論には一理ある——情状酌量！'
+                        : 'Judge Turing: Fair counter-argument! Granted leniency.',
                 }
               : undefined,
         });
@@ -593,7 +627,9 @@ Return strict JSON matching:
       trace[failedIdx].summary =
         locale === 'zh'
           ? `LLM 调用失败，已无损回退至本地法医引擎 (${errMsg.slice(0, 60)})`
-          : `LLM call failed; fell back cleanly to local forensic engine (${errMsg.slice(0, 60)})`;
+          : locale === 'ja'
+            ? `LLM 呼び出しに失敗——ローカル法医エンジンへシームレスにフォールバックしました (${errMsg.slice(0, 60)})`
+            : `LLM call failed; fell back cleanly to local forensic engine (${errMsg.slice(0, 60)})`;
     }
     emit();
     return {

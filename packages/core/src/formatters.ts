@@ -16,6 +16,7 @@ export function formatBadgeMarkdown(script: TrialScript, repoUrl = 'https://gith
 export function formatPrCommentMarkdown(script: TrialScript): string {
   const { verdict, metadata, locale } = script;
   const isZh = locale === 'zh';
+  const isJa = locale === 'ja';
   const emoji = verdict.verdict === 'NOT_GUILTY' ? '⚖️✅' : verdict.verdict === 'PROBATION' ? '⚖️⚠️' : '⚖️🚨';
   const verdictLabel = isZh
     ? verdict.verdict === 'NOT_GUILTY'
@@ -23,7 +24,13 @@ export function formatPrCommentMarkdown(script: TrialScript): string {
       : verdict.verdict === 'PROBATION'
         ? '缓刑合并 (PROBATION)'
         : '有罪 (GUILTY)'
-    : verdict.verdict.replace('_', ' ');
+    : isJa
+      ? verdict.verdict === 'NOT_GUILTY'
+        ? '無罪 (NOT GUILTY)'
+        : verdict.verdict === 'PROBATION'
+          ? '執行猶予マージ (PROBATION)'
+          : '有罪 (GUILTY)'
+      : verdict.verdict.replace('_', ' ');
 
   const chargesRows =
     verdict.charges.length > 0
@@ -35,9 +42,38 @@ export function formatPrCommentMarkdown(script: TrialScript): string {
           .join('\n')
       : isZh
         ? '| 🟢 `CLEAN` | 无重大罪名发现 | — |'
-        : '| 🟢 `CLEAN` | No major charges filed | — |';
+        : isJa
+          ? '| 🟢 `CLEAN` | 重大な罪名は見つかりませんでした | — |'
+          : '| 🟢 `CLEAN` | No major charges filed | — |';
 
   const fixes = verdict.remediationOrder.map((r, i) => `${i + 1}. ${r}`).join('\n');
+
+  if (isJa) {
+    return [
+      `## ${emoji} 最高コード裁判所・正式判決書 (\`${verdict.caseNumber}\`)`,
+      '',
+      `![Verdict Badge](${buildShieldsBadgeUrl(script)})`,
+      '',
+      `- **被告リポジトリ**：\`${metadata.repoName}\` · \`${metadata.refLabel}\` (\`@${metadata.author}\`)`,
+      `- **最終判決**：**${verdictLabel}** — 潔白スコア **${verdict.integrityScore}/100** (ランク **${verdict.grade}**)`,
+      `- **変更規模**：${metadata.filesChanged} ファイル (\`+${metadata.additions}\` / \`-${metadata.deletions}\`)`,
+      '',
+      '### 起訴罪名一覧',
+      '| 深刻度 | 罪名 | 証拠品の位置 |',
+      '| :--- | :--- | :--- |',
+      chargesRows,
+      '',
+      '### 法廷での発言記録',
+      `> **検事**：${verdict.prosecutorQuote}`,
+      `> **弁護士**：${verdict.defenseQuote}`,
+      '',
+      '### 改善命令リスト',
+      fixes,
+      '',
+      '---',
+      '*[Objection.git](https://github.com/a794756267/objection-git) ピクセル法廷が生成*',
+    ].join('\n');
+  }
 
   if (isZh) {
     return [

@@ -67,6 +67,7 @@ function drawPosterToCanvas(canvas: HTMLCanvasElement, script: TrialScript, fina
   if (!ctx) return;
 
   const isZh = script.locale === 'zh';
+  const isJa = script.locale === 'ja';
   const verdictType =
     finalScore >= 80 && !script.evidence.some((e) => e.severity === 'critical')
       ? 'NOT_GUILTY'
@@ -130,9 +131,11 @@ function drawPosterToCanvas(canvas: HTMLCanvasElement, script: TrialScript, fina
 
   ctx.font = isZh
     ? '900 58px "Noto Serif SC", "Noto Sans SC", serif'
-    : '900 52px Georgia, serif';
+    : isJa
+      ? '900 56px "Noto Serif JP", "Noto Sans JP", serif'
+      : '900 52px Georgia, serif';
   ctx.fillStyle = '#7f1d1d';
-  ctx.fillText(isZh ? '最高代码法院 · 刑事判决书' : 'OFFICIAL CODE VERDICT', W / 2, 184);
+  ctx.fillText(isZh ? '最高代码法院 · 刑事判决书' : isJa ? '最高コード裁判所・正式判決書' : 'OFFICIAL CODE VERDICT', W / 2, 184);
 
   // Horizontal double divider
   ctx.fillStyle = '#291c11';
@@ -150,14 +153,14 @@ function drawPosterToCanvas(canvas: HTMLCanvasElement, script: TrialScript, fina
   ctx.textAlign = 'left';
   ctx.fillStyle = '#573d26';
   ctx.font = '700 20px "JetBrains Mono", monospace';
-  ctx.fillText(`${isZh ? '案件编号' : 'CASE NO.'}: ${script.verdict.caseNumber}`, 114, 286);
+  ctx.fillText(`${isZh ? '案件编号' : isJa ? '事件番号' : 'CASE NO.'}: ${script.verdict.caseNumber}`, 114, 286);
   ctx.fillText(
-    `${isZh ? '涉案仓库' : 'DEFENDANT'}: ${script.metadata.repoName} · ${script.metadata.refLabel}`,
+    `${isZh ? '涉案仓库' : isJa ? '被告リポジトリ' : 'DEFENDANT'}: ${script.metadata.repoName} · ${script.metadata.refLabel}`,
     114,
     324,
   );
   ctx.fillText(
-    `${isZh ? '提交作者' : 'AUTHOR'}: @${script.metadata.author}   |   +${script.metadata.additions} / -${script.metadata.deletions} (${script.metadata.filesChanged} files)`,
+    `${isZh ? '提交作者' : isJa ? 'コミット作者' : 'AUTHOR'}: @${script.metadata.author}   |   +${script.metadata.additions} / -${script.metadata.deletions} (${script.metadata.filesChanged} files)`,
     114,
     362,
   );
@@ -171,7 +174,13 @@ function drawPosterToCanvas(canvas: HTMLCanvasElement, script: TrialScript, fina
       : verdictType === 'PROBATION'
         ? '缓 刑 合 并'
         : '罪 名 成 立'
-    : verdictType.replace('_', ' ');
+    : isJa
+      ? verdictType === 'NOT_GUILTY'
+        ? '無 罪 放 免'
+        : verdictType === 'PROBATION'
+          ? '執 行 猶 予'
+          : '有 罪 確 定'
+      : verdictType.replace('_', ' ');
 
   // Left: Score & Grade Block
   ctx.fillStyle = '#1f160f';
@@ -183,7 +192,7 @@ function drawPosterToCanvas(canvas: HTMLCanvasElement, script: TrialScript, fina
   ctx.textAlign = 'center';
   ctx.fillStyle = '#fbbf24';
   ctx.font = '700 18px "JetBrains Mono", monospace';
-  ctx.fillText(isZh ? '清白指数 / INTEGRITY' : 'INTEGRITY SCORE', 238, 468);
+  ctx.fillText(isZh ? '清白指数 / INTEGRITY' : isJa ? '潔白スコア / INTEGRITY' : 'INTEGRITY SCORE', 238, 468);
 
   ctx.fillStyle = '#ffffff';
   ctx.font = '900 76px "JetBrains Mono", monospace';
@@ -210,7 +219,9 @@ function drawPosterToCanvas(canvas: HTMLCanvasElement, script: TrialScript, fina
   ctx.textBaseline = 'middle';
   ctx.font = isZh
     ? '900 72px "Noto Serif SC", "Noto Sans SC", serif'
-    : '900 66px "JetBrains Mono", monospace';
+    : isJa
+      ? '900 66px "Noto Serif JP", "Noto Sans JP", serif'
+      : '900 66px "JetBrains Mono", monospace';
   ctx.fillText(stampText, 0, 2);
   ctx.restore();
   ctx.textBaseline = 'alphabetic';
@@ -218,8 +229,8 @@ function drawPosterToCanvas(canvas: HTMLCanvasElement, script: TrialScript, fina
   // 6. Charges Section
   ctx.textAlign = 'left';
   ctx.fillStyle = '#7f1d1d';
-  ctx.font = isZh ? '900 28px "Noto Sans SC", sans-serif' : '900 26px Georgia, serif';
-  ctx.fillText(isZh ? '一、起诉罪名与法医证物' : 'I. INDICTMENT & FORENSIC CHARGES', 88, 668);
+  ctx.font = isZh ? '900 28px "Noto Sans SC", sans-serif' : isJa ? '900 28px "Noto Sans JP", sans-serif' : '900 26px Georgia, serif';
+  ctx.fillText(isZh ? '一、起诉罪名与法医证物' : isJa ? '一、起訴罪名と法医証拠品' : 'I. INDICTMENT & FORENSIC CHARGES', 88, 668);
   ctx.fillStyle = '#7f1d1d';
   ctx.fillRect(88, 680, W - 176, 2);
 
@@ -231,7 +242,9 @@ function drawPosterToCanvas(canvas: HTMLCanvasElement, script: TrialScript, fina
     ctx.fillText(
       isZh
         ? '✓ 全量 diff 经静态与庭审检视无重大瑕疵，准予立刻合并（LGTM）！'
-        : '✓ Zero major violations found. Approved for immediate merge (LGTM)!',
+        : isJa
+          ? '✓ diff 全体を静的検査と法廷審理で精査した結果、重大な瑕疵なし——即時マージ (LGTM) を許可！'
+          : '✓ Zero major violations found. Approved for immediate merge (LGTM)!',
       98,
       cursorY,
     );
@@ -245,11 +258,20 @@ function drawPosterToCanvas(canvas: HTMLCanvasElement, script: TrialScript, fina
           : c.severity === 'major'
             ? '较 重'
             : '轻 微'
-        : c.severity.toUpperCase();
+        : isJa
+          ? c.severity === 'critical'
+            ? '重 罪'
+            : c.severity === 'major'
+              ? '重 大'
+              : '軽 微'
+          : c.severity.toUpperCase();
       ctx.fillStyle = tagColor;
       ctx.fillRect(92, cursorY - 22, 118, 30);
       ctx.fillStyle = '#ffffff';
-      ctx.font = isZh ? '800 17px "Noto Sans SC", sans-serif' : '700 16px "JetBrains Mono", monospace';
+      ctx.font =
+        isZh || isJa
+          ? '800 17px "Noto Sans SC", "Noto Sans JP", sans-serif'
+          : '700 16px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
       ctx.fillText(tagLabel, 151, cursorY - 2);
 
@@ -277,13 +299,17 @@ function drawPosterToCanvas(canvas: HTMLCanvasElement, script: TrialScript, fina
 
   ctx.fillStyle = '#fbbf24';
   ctx.font = '700 18px "JetBrains Mono", monospace';
-  ctx.fillText(isZh ? '庭审名言录 · COURTROOM QUOTES' : 'COURTROOM TRANSCRIPT HIGHLIGHTS', 114, quoteBoxY + 36);
+  ctx.fillText(
+    isZh ? '庭审名言录 · COURTROOM QUOTES' : isJa ? '法廷発言記録 · COURTROOM QUOTES' : 'COURTROOM TRANSCRIPT HIGHLIGHTS',
+    114,
+    quoteBoxY + 36,
+  );
 
   ctx.fillStyle = '#fda4af';
   ctx.font = '700 20px "Noto Sans SC", sans-serif';
   const pLines = wrapText(
     ctx,
-    `${isZh ? '检察官：' : 'Prosecutor: '}“${script.verdict.prosecutorQuote}”`,
+    `${isZh ? '检察官：' : isJa ? '検事：' : 'Prosecutor: '}“${script.verdict.prosecutorQuote}”`,
     W - 230,
     2,
   );
@@ -292,7 +318,7 @@ function drawPosterToCanvas(canvas: HTMLCanvasElement, script: TrialScript, fina
   ctx.fillStyle = '#93c5fd';
   const dLines = wrapText(
     ctx,
-    `${isZh ? '辩护律师：' : 'Defense: '}“${script.verdict.defenseQuote}”`,
+    `${isZh ? '辩护律师：' : isJa ? '弁護士：' : 'Defense: '}“${script.verdict.defenseQuote}”`,
     W - 230,
     2,
   );
@@ -317,8 +343,9 @@ export const VerdictPoster: React.FC<VerdictPosterProps> = ({
   const [copiedKey, setCopiedKey] = useState<'md' | 'badge' | null>(null);
 
   const severityLabel = (sev: 'critical' | 'major' | 'minor') => {
-    if (locale !== 'zh') return sev.toUpperCase();
-    return sev === 'critical' ? '高危' : sev === 'major' ? '较重' : '轻微';
+    if (locale === 'zh') return sev === 'critical' ? '高危' : sev === 'major' ? '较重' : '轻微';
+    if (locale === 'ja') return sev === 'critical' ? '重罪' : sev === 'major' ? '重大' : '軽微';
+    return sev.toUpperCase();
   };
 
   const finalGrade =
@@ -474,7 +501,9 @@ export const VerdictPoster: React.FC<VerdictPosterProps> = ({
               <p className="rounded-lg border border-emerald-500/30 bg-emerald-950/30 p-3 text-sm text-emerald-200">
                 {locale === 'zh'
                   ? '零重大罪名！这份代码值得在团队周会上通报表扬。'
-                  : 'Zero major charges filed! Frame this diff and hang it in the office.'}
+                  : locale === 'ja'
+                    ? '重大な罪名ゼロ！この diff はチームの週次ミーティングで表彰に値します。'
+                    : 'Zero major charges filed! Frame this diff and hang it in the office.'}
               </p>
             ) : (
               <div className="space-y-2.5">

@@ -75,9 +75,9 @@ new file mode 100644
     expect(evidence).toHaveLength(0);
   });
 
-  it('loads all built-in preset cases in both English and Chinese and formats PR Markdown + Badges', () => {
+  it('loads all built-in preset cases in English, Chinese and Japanese and formats PR Markdown + Badges', () => {
     for (const preset of PRESET_CASES) {
-      for (const locale of ['en', 'zh'] as const) {
+      for (const locale of ['en', 'zh', 'ja'] as const) {
         const script = loadPresetTrial(preset.id, locale);
         expect(script.evidence.length).toBeGreaterThanOrEqual(2);
         expect(script.beats.length).toBeGreaterThanOrEqual(6);
@@ -89,5 +89,36 @@ new file mode 100644
         expect(badge).toContain('img.shields.io/badge/Objection.git-');
       }
     }
+  });
+
+  it('produces a fully Japanese courtroom script (Ace Attorney-style copy) for ja locale', () => {
+    const cursedDiff = `diff --git a/src/pay.ts b/src/pay.ts
+--- a/src/pay.ts
++++ b/src/pay.ts
+@@ -1,2 +1,6 @@
++const apiKey = "sk-live-123456789012345678901234";
++try {
++  eval(userExpr);
++} catch (err) {}`;
+
+    const script = buildOfflineTrialScript(
+      {
+        source: 'pasted_diff',
+        title: 'テスト事件',
+        commitMessage: 'fix',
+        diff: cursedDiff,
+      },
+      'ja',
+    );
+
+    expect(script.locale).toBe('ja');
+    // Every localized rule copy field must be rendered in Japanese
+    for (const item of script.evidence) {
+      expect(item.title).not.toBe('');
+      expect(item.remediation).not.toBe('');
+    }
+    expect(script.evidence.map((e) => e.title)).toContain('機密情報ハードコード罪（一等）');
+    expect(script.beats.some((b) => b.text.includes('異議あり'))).toBe(true);
+    expect(script.verdict.judgeClosing).toContain('閉廷');
   });
 });

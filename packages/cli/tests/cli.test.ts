@@ -23,9 +23,12 @@ describe('CLI args & terminal courtroom', () => {
     expect(opts.lang).toBe('zh');
     expect(opts.port).toBe(4555);
     expect(opts.noOpen).toBe(true);
+
+    const jaOpts = parseCliArgs(['--lang', 'ja_JP']);
+    expect(jaOpts.lang).toBe('ja');
   });
 
-  it('renders readable ANSI terminal verdict output in both locales', () => {
+  it('renders readable ANSI terminal verdict output in all locales', () => {
     const script = buildOfflineTrialScript(
       {
         source: 'local_git',
@@ -43,6 +46,23 @@ describe('CLI args & terminal courtroom', () => {
     expect(output).toContain('OBJECTION.GIT');
     expect(output).toContain('demo-repo');
     expect(output).toContain('有 罪');
+
+    const jaScript = buildOfflineTrialScript(
+      {
+        source: 'local_git',
+        title: 'hotfix',
+        repoName: 'demo-repo',
+        refLabel: 'main',
+        author: 'alice',
+        commitMessage: 'fix',
+        diff: 'try { run(); } catch (e) {}',
+      },
+      'ja',
+    );
+
+    const jaOutput = renderTerminalCourtroom(jaScript);
+    expect(jaOutput).toContain('OBJECTION.GIT');
+    expect(jaOutput).toContain('有罪 (GUILTY)');
   });
 
   it('serves local case metadata and blocks unsafe SSRF proxy targets', async () => {

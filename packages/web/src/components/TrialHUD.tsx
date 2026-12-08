@@ -71,7 +71,7 @@ export const TrialHUD: React.FC<TrialHUDProps> = ({
       {/* Classic Ace Attorney Blue Dialogue Box (region avoids nested interactive buttons) */}
       <div
         role="region"
-        aria-label={locale === 'zh' ? '法庭对话区' : 'Courtroom Dialogue'}
+        aria-label={locale === 'zh' ? '法庭对话区' : locale === 'ja' ? '法廷ダイアログ領域' : 'Courtroom Dialogue'}
         onClick={() => {
           if (!needsDecision) onAdvance();
         }}

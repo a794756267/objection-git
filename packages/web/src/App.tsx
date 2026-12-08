@@ -50,8 +50,11 @@ const DEFAULT_AGENT_CONFIG: MultiAgentConfig = {
 function loadInitialLocale(): Locale {
   if (typeof window === 'undefined') return 'en';
   const saved = window.localStorage.getItem(STORAGE_KEY_LOCALE);
-  if (saved === 'en' || saved === 'zh') return saved;
-  return navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  if (saved === 'en' || saved === 'zh' || saved === 'ja') return saved;
+  const nav = navigator.language.toLowerCase();
+  if (nav.startsWith('zh')) return 'zh';
+  if (nav.startsWith('ja')) return 'ja';
+  return 'en';
 }
 
 function loadInitialAgentConfig(): MultiAgentConfig {
@@ -125,9 +128,9 @@ export function App() {
     };
   }, []);
 
-  // Persist locale
+  // Persist locale (cycles en → zh → ja → en, matching the button label)
   const toggleLocale = () => {
-    const next: Locale = locale === 'en' ? 'zh' : 'en';
+    const next: Locale = locale === 'en' ? 'zh' : locale === 'zh' ? 'ja' : 'en';
     setLocale(next);
     window.localStorage.setItem(STORAGE_KEY_LOCALE, next);
     // If watching a preset case in trial/verdict, hot-reload its localized script cleanly
@@ -207,10 +210,16 @@ export function App() {
     setLiveTrace([
       {
         stage: 'clerk',
-        roleLabel: locale === 'zh' ? 'GitHub 取证专员' : 'GitHub Evidence Clerk',
+        roleLabel:
+          locale === 'zh' ? 'GitHub 取证专员' : locale === 'ja' ? 'GitHub 取証係' : 'GitHub Evidence Clerk',
         modelLabel: 'GitHub REST API',
         status: 'running',
-        summary: locale === 'zh' ? `正在拉取 ${url} 的真实代码 Diff...` : `Fetching diff from ${url}...`,
+        summary:
+          locale === 'zh'
+            ? `正在拉取 ${url} 的真实代码 Diff...`
+            : locale === 'ja'
+              ? `${url} から実際のコード diff を取得中...`
+              : `Fetching diff from ${url}...`,
       },
     ]);
     try {
@@ -461,7 +470,7 @@ export function App() {
                 className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/50 bg-slate-900 px-2.5 py-1.5 font-mono text-xs font-bold text-amber-300 hover:bg-slate-800"
               >
                 <Globe className="h-3.5 w-3.5" />
-                {locale === 'en' ? '中文' : 'EN'}
+                {locale === 'en' ? '中文' : locale === 'zh' ? '日本語' : 'EN'}
               </button>
             </div>
           </div>
@@ -524,7 +533,7 @@ export function App() {
                   </span>
                 </div>
                 <span className="font-mono text-amber-300">
-                  {locale === 'zh' ? `清白值 ${integrityScore}%` : `Integrity ${integrityScore}%`}
+                  {locale === 'zh' ? `清白值 ${integrityScore}%` : locale === 'ja' ? `潔白値 ${integrityScore}%` : `Integrity ${integrityScore}%`}
                 </span>
               </div>
             )}

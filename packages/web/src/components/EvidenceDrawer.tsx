@@ -34,7 +34,7 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
           </div>
           <button
             type="button"
-            aria-label={locale === 'zh' ? '关闭证物袋' : 'Close Evidence Locker'}
+            aria-label={locale === 'zh' ? '关闭证物袋' : locale === 'ja' ? '証拠品ロッカーを閉じる' : 'Close Evidence Locker'}
             onClick={onClose}
             className="rounded-lg border border-slate-700 p-1.5 text-slate-300 hover:border-amber-400 hover:text-white"
           >
@@ -78,7 +78,13 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
                             : item.severity === 'major'
                               ? '较重'
                               : '轻微'
-                          : item.severity}
+                          : locale === 'ja'
+                            ? item.severity === 'critical'
+                              ? '重罪'
+                              : item.severity === 'major'
+                                ? '重大'
+                                : '軽微'
+                            : item.severity}
                       </span>
                       <span className="rounded bg-slate-800/80 px-2 py-0.5 font-mono text-[10px] text-slate-300">
                         {item.category}
