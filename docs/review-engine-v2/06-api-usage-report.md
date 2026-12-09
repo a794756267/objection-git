@@ -2,7 +2,7 @@
 
 ## 一、全局预算管控与总计消耗
 
-- **模型名称**：`step-5`（OpenAI-Compatible 接口，网关域名 `co.air-outer.com`，密钥仅保存于 `.gitignore` 排除的本地 `.env.local` 中，全量日志已自动脱敏）。
+- **模型名称**：`step-5`（OpenAI-Compatible 接口，私有兼容网关已脱敏，密钥仅保存于 `.gitignore` 排除的本地 `.env.local` 中，全量日志已自动脱敏）。
 - **硬性预算约束**：最大请求上限 `200` 次（含失败重试），最大全局并发 `3` 个请求（由 `scripts/v2-lab/apiMeter.mjs` 信号量与持久化账本强制执行）。
 - **全周期实际消耗汇总**（原始逐笔账本：`docs/review-engine-v2/raw/api-usage-ledger.json`）：
   - **总调用次数**：**`182` / `200` 次**（剩余预算 `18` 次，严格未超限）

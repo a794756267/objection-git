@@ -1,7 +1,7 @@
 {
   "name": "objection-git-monorepo",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Put your spaghetti code on trial — Ace Attorney-style Multi-Agent pixel courtroom for Git commits & PRs.",
   "type": "module",
   "packageManager": "pnpm@12.21.0",
