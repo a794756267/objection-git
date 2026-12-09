@@ -1,0 +1,67 @@
+{
+  "cliVersion": "objection-git v2.0.0",
+  "liveTarget": "sindresorhus/ky@7d32b1e39c",
+  "verdict": "NOT_GUILTY",
+  "score": 94,
+  "grade": "S",
+  "coverage": {
+    "totalFilesInPr": 2,
+    "fetchedFilesCount": 2,
+    "parsedFilesCount": 2,
+    "staticAnalyzedFilesCount": 2,
+    "llmReviewedFilesCount": 2,
+    "fullyReviewedFiles": [
+      "source/utils/merge.ts",
+      "test/retry.ts"
+    ],
+    "partiallyReviewedFiles": [],
+    "skippedFiles": [],
+    "reviewableFilesCount": 2,
+    "fileCoverageRatio": 1,
+    "completionStatus": "complete",
+    "completionNote": "100% 完整审查 (2/2 个可审源码文件全部覆盖)。"
+  },
+  "telemetry": {
+    "reviewMode": "fast",
+    "totalDurationMs": 26623,
+    "apiCallsCount": 2,
+    "failedCallsCount": 0,
+    "promptTokens": 4763,
+    "completionTokens": 2074,
+    "reasoningTokens": 1393,
+    "cachedTokens": 0,
+    "totalTokens": 6837,
+    "contextFilesRead": [
+      "test/retry.ts@head"
+    ],
+    "chunksProcessed": 1,
+    "chunksTotal": 1,
+    "currentStage": "complete",
+    "calls": [
+      {
+        "stage": "prosecutor:chunk-1",
+        "model": "step-5",
+        "durationMs": 17017,
+        "promptTokens": 2108,
+        "completionTokens": 1633,
+        "reasoningTokens": 1243,
+        "cachedTokens": 0,
+        "totalTokens": 3741,
+        "success": true
+      },
+      {
+        "stage": "defense:verify",
+        "model": "step-5",
+        "durationMs": 5248,
+        "promptTokens": 2655,
+        "completionTokens": 441,
+        "reasoningTokens": 150,
+        "cachedTokens": 0,
+        "totalTokens": 3096,
+        "success": true
+      }
+    ]
+  },
+  "markdownConsistent": true,
+  "terminalConsistent": true
+}

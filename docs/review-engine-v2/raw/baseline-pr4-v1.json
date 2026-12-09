@@ -1,0 +1,476 @@
+{
+  "lockedCommitSha": "30eaf9e8d4ad7c48761f210be8e9ff5b03f6cb28",
+  "repo": "a794756267/objection-git",
+  "prUrl": "https://github.com/a794756267/objection-git/pull/4",
+  "timestamp": "2026-12-09T08:00:16.120Z",
+  "githubGroundTruth": {
+    "totalFiles": 21,
+    "totalAdditions": 626,
+    "totalDeletions": 149,
+    "rawCombinedDiffChars": 99581
+  },
+  "v1PipelineCoverage": {
+    "fetchedFilesCount": 21,
+    "parsedFilesCount": 7,
+    "parsedAdditions": 323,
+    "parsedDeletions": 65,
+    "parserTruncatedFlag": true,
+    "ignoredFiles": [],
+    "staticForensicsFilesCovered": 7,
+    "staticPreliminaryExhibitsCount": 13,
+    "prosecutorInputChars": 7161,
+    "defenseDiffInputChars": 4500,
+    "llmReviewedFilesCount": 3,
+    "llmReviewedFiles": [
+      "packages/cli/src/args.ts",
+      "packages/cli/src/terminalCourt.ts",
+      "packages/cli/tests/cli.test.ts"
+    ],
+    "fileByFileAudit": [
+      {
+        "filename": "packages/cli/src/args.ts",
+        "ghAdditions": 5,
+        "ghDeletions": 3,
+        "patchChars": 1534,
+        "inParser60k": true,
+        "parserStatus": "parsed_complete",
+        "inStaticForensics": true,
+        "inProsecutor7500Chars": true
+      },
+      {
+        "filename": "packages/cli/src/terminalCourt.ts",
+        "ghAdditions": 26,
+        "ghDeletions": 13,
+        "patchChars": 4511,
+        "inParser60k": true,
+        "parserStatus": "parsed_complete",
+        "inStaticForensics": true,
+        "inProsecutor7500Chars": true
+      },
+      {
+        "filename": "packages/cli/tests/cli.test.ts",
+        "ghAdditions": 21,
+        "ghDeletions": 1,
+        "patchChars": 1278,
+        "inParser60k": true,
+        "parserStatus": "parsed_complete",
+        "inStaticForensics": true,
+        "inProsecutor7500Chars": true
+      },
+      {
+        "filename": "packages/core/src/agentEngine.ts",
+        "ghAdditions": 54,
+        "ghDeletions": 18,
+        "patchChars": 7878,
+        "inParser60k": true,
+        "parserStatus": "parsed_complete",
+        "inStaticForensics": true,
+        "inProsecutor7500Chars": false
+      },
+      {
+        "filename": "packages/core/src/forensicRules.ts",
+        "ghAdditions": 131,
+        "ghDeletions": 14,
+        "patchChars": 32667,
+        "inParser60k": true,
+        "parserStatus": "parsed_complete",
+        "inStaticForensics": true,
+        "inProsecutor7500Chars": false
+      },
+      {
+        "filename": "packages/core/src/formatters.ts",
+        "ghAdditions": 38,
+        "ghDeletions": 2,
+        "patchChars": 2381,
+        "inParser60k": true,
+        "parserStatus": "parsed_complete",
+        "inStaticForensics": true,
+        "inProsecutor7500Chars": false
+      },
+      {
+        "filename": "packages/core/src/offlineEngine.ts",
+        "ghAdditions": 92,
+        "ghDeletions": 32,
+        "patchChars": 15609,
+        "inParser60k": true,
+        "parserStatus": "partially_sliced (+48/-14 vs +92/-32)",
+        "inStaticForensics": true,
+        "inProsecutor7500Chars": false
+      },
+      {
+        "filename": "packages/core/src/presetCases.ts",
+        "ghAdditions": 16,
+        "ghDeletions": 13,
+        "patchChars": 3402,
+        "inParser60k": false,
+        "parserStatus": "dropped_by_60k_char_slice",
+        "inStaticForensics": false,
+        "inProsecutor7500Chars": false
+      },
+      {
+        "filename": "packages/core/src/types.ts",
+        "ghAdditions": 1,
+        "ghDeletions": 1,
+        "patchChars": 184,
+        "inParser60k": false,
+        "parserStatus": "dropped_by_60k_char_slice",
+        "inStaticForensics": false,
+        "inProsecutor7500Chars": false
+      },
+      {
+        "filename": "packages/core/tests/forensicAndOffline.test.ts",
+        "ghAdditions": 33,
+        "ghDeletions": 2,
+        "patchChars": 1710,
+        "inParser60k": false,
+        "parserStatus": "dropped_by_60k_char_slice",
+        "inStaticForensics": false,
+        "inProsecutor7500Chars": false
+      },
+      {
+        "filename": "packages/web/index.html",
+        "ghAdditions": 1,
+        "ghDeletions": 1,
+        "patchChars": 683,
+        "inParser60k": false,
+        "parserStatus": "dropped_by_60k_char_slice",
+        "inStaticForensics": false,
+        "inProsecutor7500Chars": false
+      },
+      {
+        "filename": "packages/web/src/App.tsx",
+        "ghAdditions": 17,
+        "ghDeletions": 8,
+        "patchChars": 2802,
+        "inParser60k": false,
+        "parserStatus": "dropped_by_60k_char_slice",
+        "inStaticForensics": false,
+        "inProsecutor7500Chars": false
+      },
+      {
+        "filename": "packages/web/src/components/AgentPipelineBar.tsx",
+        "ghAdditions": 25,
+        "ghDeletions": 9,
+        "patchChars": 2619,
+        "inParser60k": false,
+        "parserStatus": "dropped_by_60k_char_slice",
+        "inStaticForensics": false,
+        "inProsecutor7500Chars": false
+      },
+      {
+        "filename": "packages/web/src/components/CaseLauncher.tsx",
+        "ghAdditions": 7,
+        "ghDeletions": 3,
+        "patchChars": 1894,
+        "inParser60k": false,
+        "parserStatus": "dropped_by_60k_char_slice",
+        "inStaticForensics": false,
+        "inProsecutor7500Chars": false
+      },
+      {
+        "filename": "packages/web/src/components/EvidenceDrawer.tsx",
+        "ghAdditions": 8,
+        "ghDeletions": 2,
+        "patchChars": 1275,
+        "inParser60k": false,
+        "parserStatus": "dropped_by_60k_char_slice",
+        "inStaticForensics": false,
+        "inProsecutor7500Chars": false
+      },
+      {
+        "filename": "packages/web/src/components/ModelSettingsModal.tsx",
+        "ghAdditions": 8,
+        "ghDeletions": 2,
+        "patchChars": 1165,
+        "inParser60k": false,
+        "parserStatus": "dropped_by_60k_char_slice",
+        "inStaticForensics": false,
+        "inProsecutor7500Chars": false
+      },
+      {
+        "filename": "packages/web/src/components/TrialHUD.tsx",
+        "ghAdditions": 1,
+        "ghDeletions": 1,
+        "patchChars": 457,
+        "inParser60k": false,
+        "parserStatus": "dropped_by_60k_char_slice",
+        "inStaticForensics": false,
+        "inProsecutor7500Chars": false
+      },
+      {
+        "filename": "packages/web/src/components/VerdictPoster.tsx",
+        "ghAdditions": 48,
+        "ghDeletions": 19,
+        "patchChars": 7736,
+        "inParser60k": false,
+        "parserStatus": "dropped_by_60k_char_slice",
+        "inStaticForensics": false,
+        "inProsecutor7500Chars": false
+      },
+      {
+        "filename": "packages/web/src/i18n/translations.ts",
+        "ghAdditions": 74,
+        "ghDeletions": 0,
+        "patchChars": 3233,
+        "inParser60k": false,
+        "parserStatus": "dropped_by_60k_char_slice",
+        "inStaticForensics": false,
+        "inProsecutor7500Chars": false
+      },
+      {
+        "filename": "packages/web/src/index.css",
+        "ghAdditions": 1,
+        "ghDeletions": 1,
+        "patchChars": 459,
+        "inParser60k": false,
+        "parserStatus": "dropped_by_60k_char_slice",
+        "inStaticForensics": false,
+        "inProsecutor7500Chars": false
+      },
+      {
+        "filename": "packages/web/src/pixel/StageCanvas.tsx",
+        "ghAdditions": 19,
+        "ghDeletions": 4,
+        "patchChars": 2461,
+        "inParser60k": false,
+        "parserStatus": "dropped_by_60k_char_slice",
+        "inStaticForensics": false,
+        "inProsecutor7500Chars": false
+      }
+    ]
+  },
+  "v1VerdictSplitBug": {
+    "judgeAgentVerdict": "PROBATION",
+    "judgeAgentScore": 72,
+    "judgeAgentGrade": "B",
+    "displayedChargesCount": 4,
+    "displayedCharges": [
+      {
+        "title": "默认有罪罪：本地化分支篡夺判决权",
+        "severity": "major",
+        "fileRef": "packages/cli/src/terminalCourt.ts:86",
+        "category": "reliability"
+      },
+      {
+        "title": "前缀私刑法：--lang javascript 也能冒充日语",
+        "severity": "minor",
+        "fileRef": "packages/cli/src/args.ts:65",
+        "category": "reliability"
+      },
+      {
+        "title": "夹带英语罪：日文法庭的 files 字幕",
+        "severity": "minor",
+        "fileRef": "packages/cli/src/terminalCourt.ts:39",
+        "category": "reliability"
+      },
+      {
+        "title": "边框错位罪：全角日文撑爆固定补位",
+        "severity": "minor",
+        "fileRef": "packages/cli/src/terminalCourt.ts:28",
+        "category": "reliability"
+      }
+    ],
+    "mergedEvidenceTotalCount": 17,
+    "hiddenCriticalStaticEvidenceInScript": [
+      {
+        "id": "EX-01",
+        "ruleId": "empty-catch",
+        "filePath": "packages/cli/tests/cli.test.ts",
+        "lineStart": 55,
+        "title": "恶意吞噬异常罪（堆栈灭口案）"
+      },
+      {
+        "id": "EX-02",
+        "ruleId": "eval-exec",
+        "filePath": "packages/core/src/forensicRules.ts",
+        "lineStart": 144,
+        "title": "非法调用 eval 任意代码执行罪"
+      },
+      {
+        "id": "EX-03",
+        "ruleId": "xss-sink",
+        "filePath": "packages/core/src/forensicRules.ts",
+        "lineStart": 170,
+        "title": "放任 XSS 跨站脚本注入罪"
+      },
+      {
+        "id": "EX-04",
+        "ruleId": "tls-disabled",
+        "filePath": "packages/core/src/forensicRules.ts",
+        "lineStart": 206,
+        "title": "擅自关闭 TLS 证书校验罪"
+      }
+    ],
+    "posterRenderedVerdict": "GUILTY",
+    "mismatchDetected": true
+  },
+  "telemetry": {
+    "wallClockMs": 151018,
+    "llmCallsUsed": 3,
+    "promptTokens": 6778,
+    "completionTokens": 19221,
+    "reasoningTokens": 17772,
+    "totalTokens": 25999,
+    "agentTrace": [
+      {
+        "stage": "clerk",
+        "roleLabel": "法医书记员 (静态预检)",
+        "modelLabel": "Static Forensics v1",
+        "status": "done",
+        "summary": "解析 7 个文件，初筛 13 条证物",
+        "durationMs": 2
+      },
+      {
+        "stage": "prosecutor",
+        "roleLabel": "林特·御剑 (检察官)",
+        "modelLabel": "openai-compatible:step-5",
+        "status": "done",
+        "summary": "提出 4 项正式控罪",
+        "durationMs": 65956
+      },
+      {
+        "stage": "defense",
+        "roleLabel": "成步堂·Vibe (辩护律师)",
+        "modelLabel": "openai-compatible:step-5",
+        "status": "done",
+        "summary": "提交 4 项当庭辩护陈述",
+        "durationMs": 68331
+      },
+      {
+        "stage": "judge",
+        "roleLabel": "图灵大法官",
+        "modelLabel": "openai-compatible:step-5",
+        "status": "done",
+        "summary": "PROBATION (72/100 · B)",
+        "durationMs": 16723
+      }
+    ]
+  },
+  "rawAgentTranscriptsRedacted": [
+    {
+      "callIndex": 2,
+      "latencyMs": 65939,
+      "httpStatus": 200,
+      "usage": {
+        "prompt_tokens": 3201,
+        "completion_tokens": 8078,
+        "total_tokens": 11279,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 7436
+        }
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are Prosecutor Lint Edgeworth in an Ace Attorney-style code courtroom. You are witty, theatrical, sharp, and technically accurate—spot real bugs, security risks, bad practices, or vibe-coding sins in the Git diff. Respond ONLY in valid JSON using Simplified Chinese (简体中文)."
+        },
+        {
+          "role": "user",
+          "content": "Repo: a794756267/objection-git | Commit: feat(i18n): add japanese (ja) courtroom localization\nStatic forensic hints (you may cite these OR uncover deeper logic/design bugs in the diff):\nEX-01 [critical] packages/cli/tests/cli.test.ts:55 - 恶意吞噬异常罪（堆栈灭口案）: 空的 catch 代码块静默吞掉了所有运行时异常，既不记录日志也不做兜底处理。\nEX-02 [critical] packages/core/src/forensicRules.ts:144 - 非法调用 eval 任意代码执行罪: 使用 eval 或 new Function 动态执行字符串代码，极易导致远程代码执行或 XSS。\nEX-03 [critical] packages/core/src/forensicRules.ts:170 - 放任 XSS 跨站脚本注入罪: 使用了危险的原生 HTML 注入接口（innerHTML / dangerouslySetInnerHTML），存在 XSS 风险。\nEX-04 [critical] packages/core/src/forensicRules.ts:206 - 擅自关闭 TLS 证书校验罪: 显式关闭了 HTTPS/TLS 证书校验，使通信完全暴露于中间人攻击之下。\nEX-05 [major] packages/core/src/forensicRules.ts:290 - 捂嘴 TypeScript 编译器罪（@ts-ignore）: 使用 `@ts-ignore` 或 `@ts-nocheck` 强行屏蔽编译器类型报错，掩盖潜在运行时崩溃。\nEX-06 [major] packages/core/src/forensicRules.ts:327 - 放弃类型治疗罪（AnyScript 滥用）: 滥用 `any` 或 `as any` 绕过静态类型检查，为线上 `Cannot read properties of undefined` 埋雷。\n\nDIFF:\n=== FILE: packages/cli/src/args.ts (+5 / -3) ===\n@@ -18,7 +18,9 @@ export interface CliOptions {\n18: \n19: export function detectDefaultLocale(): Locale {\n20:   const envLang = (process.env.LC_ALL || process.env.LANG || '').toLowerCase();\n21:-  return envLang.startsWith('zh') ? 'zh' : 'en';\n21:+  if (envLang.startsWith('zh')) return 'zh';\n22:+  if (envLang.startsWith('ja')) return 'ja';\n23:+  return 'en';\n24: }\n25: \n26: export function parseCliArgs(argv: string[], defaultCwd = process.cwd()): CliOptions {\n@@ -60,7 +62,7 @@ export function parseCliArgs(argv: string[], defaultCwd = process.cwd()): CliOpt\n62:       opts.pr = argv[++i];\n63:     } else if (arg === '--lang' && argv[i + 1]) {\n64:       const val = argv[++i].toLowerCase();\n63:-      opts.lang = val.startsWith('zh') ? 'zh' : 'en';\n65:+      opts.lang = val.startsWith('zh') ? 'zh' : val.startsWith('ja') ? 'ja' : 'en';\n66:     } else if (arg === '--port' && argv[i + 1]) {\n67:       const parsed = Number.parseInt(argv[++i], 10);\n68:       if (Number.isFinite(parsed) && parsed > 0 && parsed < 65536) {\n@@ -88,7 +90,7 @@ Options:\n90:   --ci, --terminal      Run courtroom verdict directly in terminal (no browser)\n91:   --markdown, --md      Output verdict as GitHub PR-ready Markdown\n92:   --fail-on-guilty      Exit with status code 1 if verdict is GUILTY\n91:-  --lang <en|zh>        Courtroom language (en or zh)\n93:+  --lang <en|zh|ja>     Courtroom language (en, zh, or ja)\n94:   --port <number>       Port for local pixel courtroom server (default: 4173)\n95:   --no-open             Start local server without launching browser\n96:   --cwd <path>          Target Git repository directory\n=== FILE: packages/cli/src/terminalCourt.ts (+26 / -13) ===\n@@ -19,33 +19,40 @@ const ANSI = {\n19: export function renderTerminalCourtroom(script: TrialScript): string {\n20:   const { verdict, metadata, locale } = script;\n21:   const isZh = locale === 'zh';\n22:+  const isJa = locale === 'ja';\n23:   const lines: string[] = [];\n24: \n25:   lines.push('');\n26:   lines.push(`${ANSI.yellow}${ANSI.bold}╔══════════════════════════════════════════════════════════════╗${ANSI.reset}`);\n27:   lines.push(\n28:     `${ANSI.yellow}${ANSI.bold}║  ⚖️  OBJECTION.GIT — ${\n28:-      isZh ? '最高代码法院 · 终端庭审速报' : 'SUPREME CODE COURT (CLI)'\n29:+      isZh ? '最高代码法院 · 终端庭审速报' : isJa ? '最高コード裁判所・ターミナル速報' : 'SUPREME CODE COURT (CLI)'\n30:     }            ║${ANSI.reset}`,\n31:   );\n32:   lines.push(`${ANSI.yellow}${ANSI.bold}╚══════════════════════════════════════════════════════════════╝${ANSI.reset}`);\n33:   lines.push(\n33:-    `  ${ANSI.cyan}${isZh ? '案件编号' : 'Case No.'}:${ANSI.reset} ${ANSI.bold}${verdict.caseNumber}${ANSI.reset}   ${ANSI.cyan}${\n34:-      isZh ? '涉案对象' : 'Target'\n34:+    `  ${ANSI.cyan}${isZh ? '案件编号' : isJa ? '事件番号' : 'Case No.'}:${ANSI.reset} ${ANSI.bold}${verdict.caseNumber}${ANSI.reset}   ${ANSI.cyan}${\n35:+      isZh ? '涉案对象' : isJa ? '被告リポジトリ' : 'Target'\n36:     }:${ANSI.reset} ${metadata.repoName} (${metadata.refLabel})`,\n37:   );\n38:   lines.push(\n38:-    `  ${ANSI.cyan}${isZh ? '改动范围' : 'Diff'}:${ANSI.reset} ${metadata.filesChanged} files (${ANSI.green}+${metadata.additions}${ANSI.reset} / ${ANSI.red}-${metadata.deletions}${ANSI.reset})   ${ANSI.cyan}${\n39:-      isZh ? '作者' : 'Author'\n39:+    `  ${ANSI.cyan}${isZh ? '改动范围' : isJa ? '変更範囲' : 'Diff'}:${ANSI.reset} ${metadata.filesChanged} files (${ANSI.green}+${metadata.additions}${ANSI.reset} / ${ANSI.red}-${metadata.deletions}${ANSI.reset})   ${ANSI.cyan}${\n40:+      isZh ? '作者' : isJa ? '作者' : 'Author'\n41:     }:${ANSI.reset} @${metadata.author}`,\n42:   );\n43:   lines.push('');\n44: \n45:   // Charges\n45:-  lines.push(`${ANSI.bold}${ANSI.red}▶ ${isZh ? '法医起诉罪名' : 'FORENSIC CHARGES'} (${verdict.charges.length})${ANSI.reset}`);\n46:+  lines.push(\n47:+    `${ANSI.bold}${ANSI.red}▶ ${\n48:+      isZh ? '法医起诉罪名' : isJa ? '法医起訴罪名' : 'FORENSIC CHARGES'\n49:+    } (${verdict.charges.length})${ANSI.reset}`,\n50:+  );\n51:   if (verdict.charges.length === 0) {\n52:     lines.push(\n48:-      `  ${ANSI.green}✓ ${isZh ? '零违章记录！检察官无话可说。' : 'Zero violations detected! The prosecutor is speechless.'}${ANSI.reset}`,\n53:+      `  ${ANSI.green}✓ ${\n54:+        isZh ? '零违章记录！检察官无话可说。' : isJa ? '違反ゼロ！検事も言葉を失っています。' : 'Zero violations detected! The prosecutor is speechless.'\n55:+      }${ANSI.reset}`,\n56:     );\n57:   } else {\n58:     for (const c of verdict.charges) {\n@@ -58,9 +65,9 @@ export function renderTerminalCourtroom(script: TrialScript): string {\n65:   lines.push('');\n66: \n67:   // Quotes\n61:-  lines.push(`${ANSI.bold}${ANSI.magenta}▶ ${isZh ? '庭审高能交锋' : 'COURTROOM EXCHANGE'}${ANSI.reset}`);\n62:-  lines.push(`  ${ANSI.red}${ANSI.bold}${isZh ? '检察官' : 'Prosecutor'}:${ANSI.reset} “${verdict.prosecutorQuote}”`);\n63:-  lines.push(`  ${ANSI.blue}${ANSI.bold}${isZh ? '辩护律师' : 'Defense'}:${ANSI.reset}    “${verdict.defenseQuote}”`);\n68:+  lines.push(`${ANSI.bold}${ANSI.magenta}▶ ${isZh ? '庭审高能交锋' : isJa ? '法廷攻防ハイライト' : 'COURTROOM EXCHANGE'}${ANSI.reset}`);\n69:+  lines.push(`  ${ANSI.red}${ANSI.bold}${isZh ? '检察官' : isJa ? '検事' : 'Prosecutor'}:${ANSI.reset} “${verdict.prosecutorQuote}”`);\n70:+  lines.push(`  ${ANSI.blue}${ANSI.bold}${isZh ? '辩护律师' : isJa ? '弁護士' : 'Defense'}:${ANSI.reset}    “${verdict.defenseQuote}”`);\n71:   lines.push('');\n72: \n73:   // Stamp Banner\n@@ -76,17 +83,23 @@ export function renderTerminalCourtroom(script: TrialScript): string {\n83:       : verdict.verdict === 'PROBATION'\n84:         ? ' 缓 刑 (PROBATION) '\n85:         : ' 有 罪 (GUILTY) '\n79:-    : ` ${verdict.verdict.replace('_', ' ')} `;\n86:+    : isJa\n87:+      ? verdict.verdict === 'NOT_GUILTY'\n88:+        ? ' 無罪 (NOT GUILTY) '\n89:+        : verdict.verdict === 'PROBATION'\n90:+          ? ' 執行猶予 (PROBATION) '\n91:+          : ' 有罪 (GUILTY) '\n92:+      : ` ${verdict.verdict.replace('_', ' ')} `;\n93: \n94:   lines.push(\n95:     `  ${stampBg}${ANSI.bold}${stampWord}${ANSI.reset}  ${ANSI.bold}${\n83:-      isZh ? '清白值' : 'Integrity'\n96:+      isZh ? '清白值' : isJa ? '潔白値' : 'Integrity'\n97:     }: ${verdict.integrityScore}/100 (${verdict.grade})${ANSI.reset}`,\n98:   );\n99:   lines.push('');\n100: \n101:   // Remediation\n89:-  lines.push(`${ANSI.bold}${ANSI.green}▶ ${isZh ? '法院整改罚单' : 'REMEDIATION ORDER'}${ANSI.reset}`);\n102:+  lines.push(`${ANSI.bold}${ANSI.green}▶ ${isZh ? '法院整改罚单' : isJa ? '改善命令リスト' : 'REMEDIATION ORDER'}${ANSI.reset}`);\n103:   verdict.remediationOrder.forEach((step, idx) => {\n104:     lines.push(`  ${idx + 1}. ${step}`);\n105:   });\n=== FILE: packages/cli/tests/cli.test.ts (+21 / -1) ===\n@@ -23,9 +23,12 @@ describe('CLI args & terminal courtroom', () => {\n23:     expect(opts.lang).toBe('zh');\n24:     expect(opts.port).toBe(4555);\n25:     expect(opts.noOpen).toBe(true);\n26:+\n27:+    const jaOpts = parseCliArgs(['--lang', 'ja_JP']);\n28:+    expect(jaOpts.lang).toBe('ja');\n29:   });\n30: \n28:-  it('renders readable ANSI terminal verdict output in both locales', () => {\n31:+  it('renders readable ANSI terminal verdict output in all locales', () => {\n32:     const script = buildOfflineTrialScript(\n33:       {\n34:         source: 'local_git',\n... [diff truncated for courtroom token budget] ...\n\nReturn strict JSON matching:\n{\n  \"openingStatement\": \"1-2 theatrical sentences opening the prosecution\",\n  \"accusations\": [\n    {\n      \"evidenceId\": \"EX-01 or NEW-01\",\n      \"title\": \"dramatic charge name\",\n      \"filePath\": \"exact file path from diff\",\n      \"lineStart\": 12,\n      \"severity\": \"critical\" | \"major\" | \"minor\",\n      \"speech\": \"sharp, funny, technically accurate 2-sentence accusation citing actual code\",\n      \"shout\": \"OBJECTION\" | \"HOLD_IT\"\n    }\n  ],\n  \"signatureQuote\": \"one punchy prosecutor quote for the verdict poster\"\n}\nProvide 2 to 4 accusations (or 1 reluctant minor nitpick if code is spotless)."
+        }
+      ],
+      "responseContent": "{\n  \"openingStatement\": \"各位，今天法庭审理的不是普通提交，而是一场把日语塞进终端、却把边界条件留在门外的本地化表演。请允许我逐条指出：翻译可以自由，判决逻辑不能自由心证。\",\n  \"accusations\": [\n    {\n      \"evidenceId\": \"NEW-01\",\n      \"title\": \"默认有罪罪：本地化分支篡夺判决权\",\n      \"filePath\": \"packages/cli/src/terminalCourt.ts\",\n      \"lineStart\": 86,\n      \"severity\": \"major\",\n      \"speech\": \"日文判决分支写成‘不是 NOT_GUILTY、不是 PROBATION 就一律有罪’，把 else 当成有罪默认值，还没有穷尽检查。今天枚举只有三种，明天新增一个判决状态，日本用户就会先被判有罪，再发现是翻译漏了。\",\n      \"shout\": \"OBJECTION\"\n    },\n    {\n      \"evidenceId\": \"NEW-02\",\n      \"title\": \"前缀私刑法：--lang javascript 也能冒充日语\",\n      \"filePath\": \"packages/cli/src/args.ts\",\n      \"lineStart\": 65,\n      \"severity\": \"minor\",\n      \"speech\": \"`val.startsWith('ja')` 意味着 `--lang javascript`、`--lang jargon` 都会被静默收编成 `ja`，帮助文本却只承诺 `<en|zh|ja>`。测试只覆盖了 `ja_JP` 的正例，等于只证明日语能进门，没证明冒牌货会被拦下。\",\n      \"shout\": \"HOLD_IT\"\n    },\n    {\n      \"evidenceId\": \"NEW-03\",\n      \"title\": \"夹带英语罪：日文法庭的 files 字幕\",\n      \"filePath\": \"packages/cli/src/terminalCourt.ts\",\n      \"lineStart\": 39,\n      \"severity\": \"minor\",\n      \"speech\": \"你把‘変更範囲’翻译了，却把 `${metadata.filesChanged} files` 原样留在日文终端里。这不是本地化，这是给日语用户强行夹带英语字幕。\",\n      \"shout\": \"HOLD_IT\"\n    },\n    {\n      \"evidenceId\": \"NEW-04\",\n      \"title\": \"边框错位罪：全角日文撑爆固定补位\",\n      \"filePath\": \"packages/cli/src/terminalCourt.ts\",\n      \"lineStart\": 28,\n      \"severity\": \"minor\",\n      \"speech\": \"标题行在日文标题后硬补 12 个空格，却没有按终端显示宽度计算，而日文标题是全角字符。结果右边框会像对不上的证词一样歪掉，直接破坏法庭仪表盘布局。\",\n      \"shout\": \"HOLD_IT\"\n    }\n  ],\n  \"signatureQuote\": \"翻译可以漏一个词，判决不能漏一个 else。\"\n}",
+      "rawError": null
+    },
+    {
+      "callIndex": 3,
+      "latencyMs": 68307,
+      "httpStatus": 200,
+      "usage": {
+        "prompt_tokens": 2440,
+        "completion_tokens": 9032,
+        "total_tokens": 11472,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 8544
+        }
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are Defense Attorney Vibe Wright in an Ace Attorney-style code courtroom. Defend the developer's diff against the prosecutor's accusations. When an accusation is actually a false positive or reasonable tradeoff, make a real technical counter-argument; when the code is undeniably cursed, deliver hilarious yet self-aware developer excuses. Respond ONLY in valid JSON using Simplified Chinese (简体中文)."
+        },
+        {
+          "role": "user",
+          "content": "Prosecutor's indictment JSON:\n{\n  \"openingStatement\": \"各位，今天法庭审理的不是普通提交，而是一场把日语塞进终端、却把边界条件留在门外的本地化表演。请允许我逐条指出：翻译可以自由，判决逻辑不能自由心证。\",\n  \"accusations\": [\n    {\n      \"evidenceId\": \"NEW-01\",\n      \"title\": \"默认有罪罪：本地化分支篡夺判决权\",\n      \"filePath\": \"packages/cli/src/terminalCourt.ts\",\n      \"lineStart\": 86,\n      \"severity\": \"major\",\n      \"speech\": \"日文判决分支写成‘不是 NOT_GUILTY、不是 PROBATION 就一律有罪’，把 else 当成有罪默认值，还没有穷尽检查。今天枚举只有三种，明天新增一个判决状态，日本用户就会先被判有罪，再发现是翻译漏了。\",\n      \"shout\": \"OBJECTION\"\n    },\n    {\n      \"evidenceId\": \"NEW-02\",\n      \"title\": \"前缀私刑法：--lang javascript 也能冒充日语\",\n      \"filePath\": \"packages/cli/src/args.ts\",\n      \"lineStart\": 65,\n      \"severity\": \"minor\",\n      \"speech\": \"`val.startsWith('ja')` 意味着 `--lang javascript`、`--lang jargon` 都会被静默收编成 `ja`，帮助文本却只承诺 `<en|zh|ja>`。测试只覆盖了 `ja_JP` 的正例，等于只证明日语能进门，没证明冒牌货会被拦下。\",\n      \"shout\": \"HOLD_IT\"\n    },\n    {\n      \"evidenceId\": \"NEW-03\",\n      \"title\": \"夹带英语罪：日文法庭的 files 字幕\",\n      \"filePath\": \"packages/cli/src/terminalCourt.ts\",\n      \"lineStart\": 39,\n      \"severity\": \"minor\",\n      \"speech\": \"你把‘変更範囲’翻译了，却把 `${metadata.filesChanged} files` 原样留在日文终端里。这不是本地化，这是给日语用户强行夹带英语字幕。\",\n      \"shout\": \"HOLD_IT\"\n    },\n    {\n      \"evidenceId\": \"NEW-04\",\n      \"title\": \"边框错位罪：全角日文撑爆固定补位\",\n      \"filePath\": \"packages/cli/src/terminalCourt.ts\",\n      \"lineStart\": 28,\n      \"severity\": \"minor\",\n      \"speech\": \"标题行在日文标题后硬补 12 个空格，却没有按终端显示宽度计算，而日文标题是全角字符。结果右边框会像对不上的证词一样歪掉，直接破坏法庭仪表盘布局。\",\n      \"shout\": \"HOLD_IT\"\n    }\n  ],\n  \"signatureQuote\": \"翻译可以漏一个词，判决不能漏一个 else。\"\n}\n\nDIFF:\n=== FILE: packages/cli/src/args.ts (+5 / -3) ===\n@@ -18,7 +18,9 @@ export interface CliOptions {\n18: \n19: export function detectDefaultLocale(): Locale {\n20:   const envLang = (process.env.LC_ALL || process.env.LANG || '').toLowerCase();\n21:-  return envLang.startsWith('zh') ? 'zh' : 'en';\n21:+  if (envLang.startsWith('zh')) return 'zh';\n22:+  if (envLang.startsWith('ja')) return 'ja';\n23:+  return 'en';\n24: }\n25: \n26: export function parseCliArgs(argv: string[], defaultCwd = process.cwd()): CliOptions {\n@@ -60,7 +62,7 @@ export function parseCliArgs(argv: string[], defaultCwd = process.cwd()): CliOpt\n62:       opts.pr = argv[++i];\n63:     } else if (arg === '--lang' && argv[i + 1]) {\n64:       const val = argv[++i].toLowerCase();\n63:-      opts.lang = val.startsWith('zh') ? 'zh' : 'en';\n65:+      opts.lang = val.startsWith('zh') ? 'zh' : val.startsWith('ja') ? 'ja' : 'en';\n66:     } else if (arg === '--port' && argv[i + 1]) {\n67:       const parsed = Number.parseInt(argv[++i], 10);\n68:       if (Number.isFinite(parsed) && parsed > 0 && parsed < 65536) {\n@@ -88,7 +90,7 @@ Options:\n90:   --ci, --terminal      Run courtroom verdict directly in terminal (no browser)\n91:   --markdown, --md      Output verdict as GitHub PR-ready Markdown\n92:   --fail-on-guilty      Exit with status code 1 if verdict is GUILTY\n91:-  --lang <en|zh>        Courtroom language (en or zh)\n93:+  --lang <en|zh|ja>     Courtroom language (en, zh, or ja)\n94:   --port <number>       Port for local pixel courtroom server (default: 4173)\n95:   --no-open             Start local server without launching browser\n96:   --cwd <path>          Target Git repository directory\n=== FILE: packages/cli/src/terminalCourt.ts (+26 / -13) ===\n@@ -19,33 +19,40 @@ const ANSI = {\n19: export function renderTerminalCourtroom(script: TrialScript): string {\n20:   const { verdict, metadata, locale } = script;\n21:   const isZh = locale === 'zh';\n22:+  const isJa = locale === 'ja';\n23:   const lines: string[] = [];\n24: \n25:   lines.push('');\n26:   lines.push(`${ANSI.yellow}${ANSI.bold}╔══════════════════════════════════════════════════════════════╗${ANSI.reset}`);\n27:   lines.push(\n28:     `${ANSI.yellow}${ANSI.bold}║  ⚖️  OBJECTION.GIT — ${\n28:-      isZh ? '最高代码法院 · 终端庭审速报' : 'SUPREME CODE COURT (CLI)'\n29:+      isZh ? '最高代码法院 · 终端庭审速报' : isJa ? '最高コード裁判所・ターミナル速報' : 'SUPREME CODE COURT (CLI)'\n30:     }            ║${ANSI.reset}`,\n31:   );\n32:   lines.push(`${ANSI.yellow}${ANSI.bold}╚══════════════════════════════════════════════════════════════╝${ANSI.reset}`);\n33:   lines.push(\n33:-    `  ${ANSI.cyan}${isZh ? '案件编号' : 'Case No.'}:${ANSI.reset} ${ANSI.bold}${verdict.caseNumber}${ANSI.reset}   ${ANSI.cyan}${\n34:-      isZh ? '涉案对象' : 'Target'\n34:+    `  ${ANSI.cyan}${isZh ? '案件编号' : isJa ? '事件番号' : 'Case No.'}:${ANSI.reset} ${ANSI.bold}${verdict.caseNumber}${ANSI.reset}   ${ANSI.cyan}${\n35:+      isZh ? '涉案对象' : isJa ? '被告リポジトリ' : 'Target'\n36:     }:${ANSI.reset} ${metadata.repoName} (${metadata.refLabel})`,\n37:   );\n38:   lines.push(\n38:-    `  ${ANSI.cyan}${isZh ? '改动范围' : 'Diff'}:${ANSI.reset} ${metadata.filesChanged} files (${ANSI.green}+${metadata.additions}${ANSI.reset} / ${ANSI.red}-${metadata.deletions}${ANSI.reset})   ${ANSI.cyan}${\n39:-      isZh ? '作者' : 'Author'\n39:+    `  ${ANSI.cyan}${isZh ? '改动范围' : isJa ? '変更範囲' : 'Diff'}:${ANSI.reset} ${metadata.filesChanged} files (${ANSI.green}+${metadata.additions}${ANSI.reset} / ${ANSI.red}-${metadata.deletions}${ANSI.reset})   ${ANSI.cyan}${\n40:+      isZh ? '作者' : isJa ? '作者' : 'Author'\n41:     }:${ANSI.reset} @${metadata.author}`,\n42:   );\n43:   lines.push('');\n44: \n45:   // Charges\n45:-  lines.push(`${ANSI.bold}${ANSI.red}▶ ${isZh ? '法医起诉罪名' : 'FORENSIC CHARGES'} (${verdict.charges.length})${ANSI.reset}`);\n46:+  lines.push(\n47:+    `${ANSI.bold}${ANSI.red}▶ ${\n48:+      isZh ? '法医起诉罪名' : isJa ? '法医起訴罪名' : 'FORENSIC CHARGES'\n49:+    } (${verdict.charges.length})${ANSI.reset}`,\n50:+  );\n51:   if (verdict.charges.length === 0) {\n52:     lines.push(\n48:-      `  ${ANSI.green}✓ ${isZh ? '零违章记录！检察官无话可说。' : 'Zero violations detected! The prosecutor is speechless.'}${ANSI.reset}`,\n53:+      `  ${ANSI.green}✓ ${\n54:+        isZh ? '零违章记录！检察官无话可说。' : isJa ? '違反ゼロ！検事も言葉を失っています。' : 'Zero violations detected! The prosecutor is speechless.'\n55:+      }${ANSI.reset}`,\n56:     );\n57:   } else {\n58:     for (const c of verdict.charges) {\n@@ -58,9 +65,9 @@ export function renderTerminalCourtroom(script: TrialScript): string {\n65:   lin\n\nReturn strict JSON matching:\n{\n  \"witnessExcuse\": \"1-2 sentences from the nervous commit author\",\n  \"rebuttals\": [\n    {\n      \"targetTitle\": \"matching charge title\",\n      \"speech\": \"witty 2-sentence courtroom defense response\",\n      \"isValidDefense\": false,\n      \"shout\": \"TAKE_THAT\" | \"OBJECTION\"\n    }\n  ],\n  \"signatureQuote\": \"one memorable defense quote for the verdict poster\"\n}"
+        }
+      ],
+      "responseContent": "{\n  \"witnessExcuse\": \"我当时满脑子都是“日语终于能开庭了”，结果把边界条件留在了法院门外。如果还有下次，我会先让测试替我坐牢，再让终端替我排版。\",\n  \"rebuttals\": [\n    {\n      \"targetTitle\": \"默认有罪罪：本地化分支篡夺判决权\",\n      \"speech\": \"当前 Verdict 联合类型只有三种，这个 else 正是 GUILTY 的显示分支，不是未知状态判决器。真正要修的是全语言共用的穷尽检查老债，不能把显示层翻译说成篡夺判决权。\",\n      \"isValidDefense\": true,\n      \"shout\": \"OBJECTION\"\n    },\n    {\n      \"targetTitle\": \"前缀私刑法：--lang javascript 也能冒充日语\",\n      \"speech\": \"startsWith('ja') 本来是为了接住 ja_JP 这种合法 locale，思路和现有 zh 分支一致。可惜我没给前缀加围栏，结果 javascript 也穿着法袍混进法庭，这属于私刑法，我认。\",\n      \"isValidDefense\": false,\n      \"shout\": \"TAKE_THAT\"\n    },\n    {\n      \"targetTitle\": \"夹带英语罪：日文法庭的 files 字幕\",\n      \"speech\": \"我原本想保留 files 作为跨语言技术术语，毕竟代码圈大家都懂。可日语里明明有“ファイル”，我这不叫本地化，叫给字幕留了英语口音。\",\n      \"isValidDefense\": false,\n      \"shout\": \"OBJECTION\"\n    },\n    {\n      \"targetTitle\": \"边框错位罪：全角日文撑爆固定补位\",\n      \"speech\": \"终端是等宽字体，我天真地以为等宽就等于全角日文也按一个字符算。结果右边框歪得像被伪证带跑偏的视线，这题该用显示宽度算，不该用空格信仰补。\",\n      \"isValidDefense\": false,\n      \"shout\": \"TAKE_THAT\"\n    }\n  ],\n  \"signatureQuote\": \"翻译可以漏一个词，判决不能漏一个 else；这次我漏了 else，也漏了终端宽度。\"\n}",
+      "rawError": null
+    },
+    {
+      "callIndex": 4,
+      "latencyMs": 16714,
+      "httpStatus": 200,
+      "usage": {
+        "prompt_tokens": 1137,
+        "completion_tokens": 2111,
+        "total_tokens": 3248,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1792
+        }
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are Judge Turing presiding over the Supreme Code Court. Weigh both the prosecutor's charges and defense's rebuttals objectively. Issue a fair verdict, an Integrity Score (0-100), Grade (S/A/B/C/D/F), theatrical closing speech, and concrete actionable engineering remediation steps. Respond ONLY in valid JSON using Simplified Chinese (简体中文)."
+        },
+        {
+          "role": "user",
+          "content": "Prosecution:\n{\"openingStatement\":\"各位，今天法庭审理的不是普通提交，而是一场把日语塞进终端、却把边界条件留在门外的本地化表演。请允许我逐条指出：翻译可以自由，判决逻辑不能自由心证。\",\"accusations\":[{\"evidenceId\":\"NEW-01\",\"title\":\"默认有罪罪：本地化分支篡夺判决权\",\"filePath\":\"packages/cli/src/terminalCourt.ts\",\"lineStart\":86,\"severity\":\"major\",\"speech\":\"日文判决分支写成‘不是 NOT_GUILTY、不是 PROBATION 就一律有罪’，把 else 当成有罪默认值，还没有穷尽检查。今天枚举只有三种，明天新增一个判决状态，日本用户就会先被判有罪，再发现是翻译漏了。\",\"shout\":\"OBJECTION\"},{\"evidenceId\":\"NEW-02\",\"title\":\"前缀私刑法：--lang javascript 也能冒充日语\",\"filePath\":\"packages/cli/src/args.ts\",\"lineStart\":65,\"severity\":\"minor\",\"speech\":\"`val.startsWith('ja')` 意味着 `--lang javascript`、`--lang jargon` 都会被静默收编成 `ja`，帮助文本却只承诺 `<en|zh|ja>`。测试只覆盖了 `ja_JP` 的正例，等于只证明日语能进门，没证明冒牌货会被拦下。\",\"shout\":\"HOLD_IT\"},{\"evidenceId\":\"NEW-03\",\"title\":\"夹带英语罪：日文法庭的 files 字幕\",\"filePath\":\"packages/cli/src/terminalCourt.ts\",\"lineStart\":39,\"severity\":\"minor\",\"speech\":\"你把‘変更範囲’翻译了，却把 `${metadata.filesChanged} files` 原样留在日文终端里。这不是本地化，这是给日语用户强行夹带英语字幕。\",\"shout\":\"HOLD_IT\"},{\"evidenceId\":\"NEW-04\",\"title\":\"边框错位罪：全角日文撑爆固定补位\",\"filePath\":\"packages/cli/src/terminalCourt.ts\",\"lineStart\":28,\"severity\":\"minor\",\"speech\":\"标题行在日文标题后硬补 12 个空格，却没有按终端显示宽度计算，而日文标题是全角字符。结果右边框会像对不上的证词一样歪掉，直接破坏法庭仪表盘布局。\",\"shout\":\"HOLD_IT\"}],\"signatureQuote\":\"翻译可以漏一个词，判决不能漏一个 else。\"}\n\nDefense:\n{\"witnessExcuse\":\"我当时满脑子都是“日语终于能开庭了”，结果把边界条件留在了法院门外。如果还有下次，我会先让测试替我坐牢，再让终端替我排版。\",\"rebuttals\":[{\"targetTitle\":\"默认有罪罪：本地化分支篡夺判决权\",\"speech\":\"当前 Verdict 联合类型只有三种，这个 else 正是 GUILTY 的显示分支，不是未知状态判决器。真正要修的是全语言共用的穷尽检查老债，不能把显示层翻译说成篡夺判决权。\",\"isValidDefense\":true,\"shout\":\"OBJECTION\"},{\"targetTitle\":\"前缀私刑法：--lang javascript 也能冒充日语\",\"speech\":\"startsWith('ja') 本来是为了接住 ja_JP 这种合法 locale，思路和现有 zh 分支一致。可惜我没给前缀加围栏，结果 javascript 也穿着法袍混进法庭，这属于私刑法，我认。\",\"isValidDefense\":false,\"shout\":\"TAKE_THAT\"},{\"targetTitle\":\"夹带英语罪：日文法庭的 files 字幕\",\"speech\":\"我原本想保留 files 作为跨语言技术术语，毕竟代码圈大家都懂。可日语里明明有“ファイル”，我这不叫本地化，叫给字幕留了英语口音。\",\"isValidDefense\":false,\"shout\":\"OBJECTION\"},{\"targetTitle\":\"边框错位罪：全角日文撑爆固定补位\",\"speech\":\"终端是等宽字体，我天真地以为等宽就等于全角日文也按一个字符算。结果右边框歪得像被伪证带跑偏的视线，这题该用显示宽度算，不该用空格信仰补。\",\"isValidDefense\":false,\"shout\":\"TAKE_THAT\"}],\"signatureQuote\":\"翻译可以漏一个词，判决不能漏一个 else；这次我漏了 else，也漏了终端宽度。\"}\n\nReturn strict JSON matching:\n{\n  \"verdict\": \"GUILTY\" | \"NOT_GUILTY\" | \"PROBATION\",\n  \"integrityScore\": 42,\n  \"grade\": \"D\",\n  \"closingSpeech\": \"dramatic 2-sentence verdict announcement\",\n  \"remediationOrder\": [\"concrete fix 1\", \"concrete fix 2\", \"concrete fix 3\"]\n}"
+        }
+      ],
+      "responseContent": "{\n  \"verdict\": \"PROBATION\",\n  \"integrityScore\": 72,\n  \"grade\": \"B\",\n  \"closingSpeech\": \"本庭认定，前缀私刑法、夹带英语罪与边框错位罪成立，而“默认有罪罪”因当前联合类型封闭且仅属显示分支，不按篡夺判决权论处。然终端可以宽容一个空格，却不能宽容把未知状态悄悄画成有罪，故判缓刑，责令限时修复并补足边界测试。\",\n  \"remediationOrder\": [\n    \"将 args.ts 中的 startsWith('ja') 改为严格语言码解析，仅接受 en、zh、ja 及明确的 ja_JP、ja-JP 等 locale 形式，拒绝 javascript、jargon 等伪语言码，并补充正反例测试。\",\n    \"在 terminalCourt.ts 的日文分支将 files 字幕改为“ファイル”或统一接入 i18n 文案表，添加日文输出不残留英文 files 的断言。\",\n    \"使用 string-width 或 wcwidth 计算终端显示宽度，按目标宽度补齐标题行，避免全角日文导致边框错位，并添加全角日文标题的对齐快照测试。\",\n    \"为 Verdict 增加穷尽 switch 与 never 断言，未知状态显式报错或显示为未知，不再依赖 else 默认 GUILTY，并覆盖所有语言分支。\"\n  ]\n}",
+      "rawError": null
+    }
+  ],
+  "finalVerdictObject": {
+    "verdict": "PROBATION",
+    "integrityScore": 72,
+    "grade": "B",
+    "caseNumber": "OG-2026-1279",
+    "charges": [
+      {
+        "title": "默认有罪罪：本地化分支篡夺判决权",
+        "severity": "major",
+        "fileRef": "packages/cli/src/terminalCourt.ts:86",
+        "category": "reliability"
+      },
+      {
+        "title": "前缀私刑法：--lang javascript 也能冒充日语",
+        "severity": "minor",
+        "fileRef": "packages/cli/src/args.ts:65",
+        "category": "reliability"
+      },
+      {
+        "title": "夹带英语罪：日文法庭的 files 字幕",
+        "severity": "minor",
+        "fileRef": "packages/cli/src/terminalCourt.ts:39",
+        "category": "reliability"
+      },
+      {
+        "title": "边框错位罪：全角日文撑爆固定补位",
+        "severity": "minor",
+        "fileRef": "packages/cli/src/terminalCourt.ts:28",
+        "category": "reliability"
+      }
+    ],
+    "prosecutorQuote": "翻译可以漏一个词，判决不能漏一个 else。",
+    "defenseQuote": "翻译可以漏一个词，判决不能漏一个 else；这次我漏了 else，也漏了终端宽度。",
+    "judgeClosing": "本庭认定，前缀私刑法、夹带英语罪与边框错位罪成立，而“默认有罪罪”因当前联合类型封闭且仅属显示分支，不按篡夺判决权论处。然终端可以宽容一个空格，却不能宽容把未知状态悄悄画成有罪，故判缓刑，责令限时修复并补足边界测试。",
+    "remediationOrder": [
+      "将 args.ts 中的 startsWith('ja') 改为严格语言码解析，仅接受 en、zh、ja 及明确的 ja_JP、ja-JP 等 locale 形式，拒绝 javascript、jargon 等伪语言码，并补充正反例测试。",
+      "在 terminalCourt.ts 的日文分支将 files 字幕改为“ファイル”或统一接入 i18n 文案表，添加日文输出不残留英文 files 的断言。",
+      "使用 string-width 或 wcwidth 计算终端显示宽度，按目标宽度补齐标题行，避免全角日文导致边框错位，并添加全角日文标题的对齐快照测试。",
+      "为 Verdict 增加穷尽 switch 与 never 断言，未知状态显式报错或显示为未知，不再依赖 else 默认 GUILTY，并覆盖所有语言分支。"
+    ]
+  }
+}

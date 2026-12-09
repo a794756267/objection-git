@@ -1,5 +1,7 @@
+import { buildReviewCoverage } from './coverage.js';
 import { parseUnifiedDiff } from './diffParser.js';
 import { runForensicAnalysis } from './forensicRules.js';
+import { getEffectiveFilePath } from './reviewPlanner.js';
 import type {
   AgentTraceEntry,
   CaseInput,
@@ -9,9 +11,13 @@ import type {
   TrialBeat,
   TrialScript,
   VerdictGrade,
-  VerdictSummary,
   VerdictType,
 } from './types.js';
+import {
+  computeCanonicalVerdict,
+  deduplicateFindings,
+  filterStaticForensicHints,
+} from './verdictEngine.js';
 
 export function computeIntegrityAndVerdict(evidence: EvidenceItem[]): {
   score: number;
@@ -75,6 +81,13 @@ export function getRoleNames(locale: Locale) {
 export function buildOfflineTrialScript(input: CaseInput, locale: Locale): TrialScript {
   const start = Date.now();
   const parsed = parseUnifiedDiff(input.diff);
+  const totalKnownFiles =
+    input.totalFilesInPr ??
+    Math.max(
+      (parsed.allFiles ?? parsed.files).length + (input.preSkippedFiles?.length ?? 0),
+      parsed.files.length,
+    );
+
   const metadata: CaseMetadata = {
     id: `case-${Date.now()}`,
     title: input.title?.trim() || (locale === 'zh' ? '匿名代码公诉案' : 'The Unnamed Diff Trial'),
@@ -84,16 +97,42 @@ export function buildOfflineTrialScript(input: CaseInput, locale: Locale): Trial
     author: input.author?.trim() || 'anonymous-dev',
     commitMessage: input.commitMessage?.trim() || input.title?.trim() || 'mystery commit',
     url: input.url,
-    filesChanged: parsed.files.length,
+    baseSha: input.baseSha,
+    headSha: input.headSha,
+    filesChanged: totalKnownFiles,
     additions: parsed.totalAdditions,
     deletions: parsed.totalDeletions,
     timestamp: new Date().toISOString(),
   };
 
-  const evidence = runForensicAnalysis(parsed, metadata, locale);
-  const { score, grade, verdict } = computeIntegrityAndVerdict(evidence);
-  const names = getRoleNames(locale);
+  const staticAnalyzedFiles = parsed.files.map((f) => getEffectiveFilePath(f));
+  const coverage = buildReviewCoverage({
+    input,
+    parsed,
+    staticAnalyzedFiles,
+    fullyReviewedByLlm: [],
+    partiallyReviewedByLlm: [],
+    isOfflineMode: true,
+    locale,
+  });
+
+  const rawStatic = runForensicAnalysis(parsed, metadata, locale);
+  const filtered = deduplicateFindings(
+    filterStaticForensicHints(rawStatic, parsed, { promoteRemainingToConfirmed: true }),
+  );
   const caseNumber = generateCaseNumber(`${metadata.repoName}:${metadata.refLabel}:${metadata.commitMessage}`);
+  const {
+    verdictSummary,
+    activeEvidence: evidence,
+    evaluatedFindings,
+  } = computeCanonicalVerdict({
+    allFindings: filtered,
+    coverage,
+    caseNumber,
+    locale,
+  });
+  const { integrityScore: score, grade, verdict } = verdictSummary;
+  const names = getRoleNames(locale);
   const featuredEvidence = evidence.slice(0, 5);
 
   const beats: TrialBeat[] = [];
@@ -243,22 +282,23 @@ export function buildOfflineTrialScript(input: CaseInput, locale: Locale): Trial
         text: item.defenseExcuse,
         interactiveDecision: shouldAskJudge
           ? {
+              findingId: item.id,
               prompt:
                 locale === 'zh'
                   ? `法官大人，针对证物 ${item.id}（${item.title}），您的裁量意见是？`
                   : `Your Honor, how do you rule on Exhibit ${item.id} (${item.title})?`,
-              sustainLabel: locale === 'zh' ? '采纳检察官指控 (-8 清白)' : 'Sustain Prosecution (-8)',
-              overruleLabel: locale === 'zh' ? '放宽容忍辩护 (+8 清白)' : 'Overrule & Show Mercy (+8)',
-              sustainDelta: -8,
-              overruleDelta: 8,
+              sustainLabel: locale === 'zh' ? '维持指控 (Confirmed)' : 'Confirm Finding',
+              overruleLabel: locale === 'zh' ? '驳回误报 (Reject FP)' : 'Dismiss as False Positive',
+              sustainDelta: 0,
+              overruleDelta: 0,
               sustainReply:
                 locale === 'zh'
                   ? '图灵大法官：指控成立！这段代码绝不能蒙混过关！'
                   : 'Judge Turing: Sustained! The court will not tolerate such reckless code!',
               overruleReply:
                 locale === 'zh'
-                  ? '图灵大法官：姑且采纳辩方关于“赶 DDL 不容易”的陈述，酌情减刑！'
-                  : 'Judge Turing: Overruled! Considering the tight deadline, the court grants slight leniency.',
+                  ? '图灵大法官：采纳辩方意见，已将该证物标记为驳回！'
+                  : 'Judge Turing: Overruled! Exhibit dismissed from active charges.',
             }
           : undefined,
       });
@@ -289,61 +329,20 @@ export function buildOfflineTrialScript(input: CaseInput, locale: Locale): Trial
     });
   }
 
-  const verdictSummary: VerdictSummary = {
-    verdict,
-    integrityScore: score,
-    grade,
-    caseNumber,
-    charges: evidence.slice(0, 6).map((item) => ({
-      title: item.title,
-      severity: item.severity,
-      fileRef: `${item.filePath}:${item.lineStart}`,
-      category: item.category,
-    })),
-    prosecutorQuote:
-      featuredEvidence[0]?.prosecutorArgument ??
-      (locale === 'zh'
-        ? '这次算你逃过一劫，下次 PR 我还会拿着放大镜等着你。'
-        : 'You escaped today, defense. Next PR, my linter will show no mercy.'),
-    defenseQuote:
-      featuredEvidence[0]?.defenseExcuse ??
-      (locale === 'zh'
-        ? '真相只有一个——我的当事人写出了无懈可击的好代码！'
-        : 'The truth prevails—my client shipped genuinely clean, review-ready code!'),
-    judgeClosing:
-      locale === 'zh'
-        ? verdict === 'GUILTY'
-          ? '退庭！请被告立刻回 IDE 整改代码，严禁周五下午强行合并。'
-          : verdict === 'PROBATION'
-            ? '退庭！准予带病上岗，但下个迭代必须偿还技术债。'
-            : '退庭！恭喜收获最高代码法院认证的无罪徽章！'
-        : verdict === 'GUILTY'
-          ? 'Court adjourned! Return to your IDE immediately and do not force-push on a Friday.'
-          : verdict === 'PROBATION'
-            ? 'Court adjourned! You may merge under strict probation—pay back your tech debt.'
-            : 'Court adjourned! Wear your NOT GUILTY badge with pride!',
-    remediationOrder:
-      evidence.length > 0
-        ? Array.from(new Set(evidence.slice(0, 5).map((e) => `[${e.filePath}:${e.lineStart}] ${e.remediation}`)))
-        : [
-            locale === 'zh'
-              ? '继续保持当前工程纪律，无需整改！'
-              : 'Keep up the clean engineering discipline—no remediation required!',
-          ],
-  };
-
   const elapsed = Date.now() - start;
   const agentTrace: AgentTraceEntry[] = [
     {
       stage: 'clerk',
       roleLabel: locale === 'zh' ? '法医书记员 (本地静态引擎)' : 'Forensic Clerk (Local Engine)',
-      modelLabel: 'Static AST/Regex Forensics v1',
+      modelLabel: 'Static AST/Regex Forensics v2',
       status: 'done',
       summary:
         locale === 'zh'
-          ? `解析 ${parsed.files.length} 个文件，提取 ${evidence.length} 项证物`
-          : `Parsed ${parsed.files.length} files, extracted ${evidence.length} exhibits`,
+          ? `解析 ${parsed.files.length}/${totalKnownFiles} 个文件，有效证物 ${evidence.length} 项（过滤噪音 ${rawStatic.length - evidence.length} 项）`
+          : `Parsed ${parsed.files.length}/${totalKnownFiles} files, ${evidence.length} active exhibits (${rawStatic.length - evidence.length} noise filtered)`,
       durationMs: Math.max(1, elapsed),
+      filesProcessed: parsed.files.length,
+      filesTotal: totalKnownFiles,
     },
     {
       stage: 'prosecutor',
@@ -368,7 +367,7 @@ export function buildOfflineTrialScript(input: CaseInput, locale: Locale): Trial
     {
       stage: 'judge',
       roleLabel: names.judge,
-      modelLabel: 'Deterministic Verdict Engine',
+      modelLabel: 'Canonical Verdict Engine v2',
       status: 'done',
       summary: `${verdict} (${score}/100 · ${grade})`,
       durationMs: 1,
@@ -376,11 +375,14 @@ export function buildOfflineTrialScript(input: CaseInput, locale: Locale): Trial
   ];
 
   return {
-    version: '1.0',
+    version: '2.0',
     locale,
     engineMode: 'offline_forensic',
     metadata,
     evidence,
+    allFindings: evaluatedFindings,
+    coverage,
+    aiOriginalVerdict: structuredClone(verdictSummary),
     beats,
     verdict: verdictSummary,
     agentTrace,

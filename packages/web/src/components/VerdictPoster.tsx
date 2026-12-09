@@ -1,11 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   Award,
+  Briefcase,
   Check,
   Copy,
   Download,
   Gavel,
   RotateCcw,
+  Scale,
   ShieldAlert,
   Sparkles,
   Wrench,
@@ -21,8 +24,10 @@ import { AgentPipelineBar } from './AgentPipelineBar';
 
 interface VerdictPosterProps {
   script: TrialScript;
-  adjustedScore: number;
+  hasHumanOverrides?: boolean;
   locale: Locale;
+  onOpenEvidence?: () => void;
+  onResetHumanOverrides?: () => void;
   onReplay: () => void;
   onBackToLobby: () => void;
 }
@@ -36,7 +41,6 @@ function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number,
     const ch = chars[i];
     const test = current + ch;
     if (ctx.measureText(test).width > maxWidth && current.length > 0) {
-      // Break nicely at last space for Latin text if near end
       const lastSpace = current.lastIndexOf(' ');
       if (lastSpace > current.length * 0.6 && /[A-Za-z0-9]/.test(ch)) {
         lines.push(current.slice(0, lastSpace));
@@ -58,7 +62,11 @@ function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number,
   return lines.slice(0, maxLines);
 }
 
-function drawPosterToCanvas(canvas: HTMLCanvasElement, script: TrialScript, finalScore: number) {
+/**
+ * Renders the shareable Verdict Poster strictly from canonical `script.verdict`
+ * (NEVER re-deriving verdict independently from raw `script.evidence`!).
+ */
+function drawPosterToCanvas(canvas: HTMLCanvasElement, script: TrialScript) {
   const W = 1080;
   const H = 1350;
   canvas.width = W;
@@ -67,25 +75,9 @@ function drawPosterToCanvas(canvas: HTMLCanvasElement, script: TrialScript, fina
   if (!ctx) return;
 
   const isZh = script.locale === 'zh';
-  const verdictType =
-    finalScore >= 80 && !script.evidence.some((e) => e.severity === 'critical')
-      ? 'NOT_GUILTY'
-      : finalScore >= 52 && !script.evidence.some((e) => e.severity === 'critical')
-        ? 'PROBATION'
-        : 'GUILTY';
-
-  const grade =
-    finalScore >= 92
-      ? 'S'
-      : finalScore >= 80
-        ? 'A'
-        : finalScore >= 66
-          ? 'B'
-          : finalScore >= 50
-            ? 'C'
-            : finalScore >= 30
-              ? 'D'
-              : 'F';
+  const verdictType = script.verdict.verdict;
+  const finalScore = script.verdict.integrityScore;
+  const grade = script.verdict.grade;
 
   // 1. Aged Courtroom Parchment Background
   const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
@@ -95,7 +87,6 @@ function drawPosterToCanvas(canvas: HTMLCanvasElement, script: TrialScript, fina
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, W, H);
 
-  // Subtle parchment grain speckles
   ctx.fillStyle = 'rgba(120, 82, 34, 0.045)';
   for (let i = 0; i < 650; i++) {
     const gx = (i * 197) % W;
@@ -111,7 +102,6 @@ function drawPosterToCanvas(canvas: HTMLCanvasElement, script: TrialScript, fina
   ctx.lineWidth = 3;
   ctx.strokeRect(50, 50, W - 100, H - 100);
 
-  // Corner squares
   for (const [cx, cy] of [
     [44, 44],
     [W - 60, 44],
@@ -126,7 +116,7 @@ function drawPosterToCanvas(canvas: HTMLCanvasElement, script: TrialScript, fina
   ctx.fillStyle = '#1f160f';
   ctx.textAlign = 'center';
   ctx.font = '700 22px "JetBrains Mono", monospace';
-  ctx.fillText('⚖  SUPREME COURT OF SOFTWARE ENGINEERING  ⚖', W / 2, 112);
+  ctx.fillText('⚖  SUPREME COURT OF SOFTWARE ENGINEERING · V2  ⚖', W / 2, 112);
 
   ctx.font = isZh
     ? '900 58px "Noto Serif SC", "Noto Sans SC", serif'
@@ -134,23 +124,32 @@ function drawPosterToCanvas(canvas: HTMLCanvasElement, script: TrialScript, fina
   ctx.fillStyle = '#7f1d1d';
   ctx.fillText(isZh ? '最高代码法院 · 刑事判决书' : 'OFFICIAL CODE VERDICT', W / 2, 184);
 
-  // Horizontal double divider
   ctx.fillStyle = '#291c11';
   ctx.fillRect(88, 212, W - 176, 4);
   ctx.fillStyle = '#b45309';
   ctx.fillRect(88, 220, W - 176, 2);
 
-  // 4. Case Metadata Box
+  // 4. Case Metadata Box (includes Coverage ratio!)
   ctx.fillStyle = 'rgba(41, 28, 17, 0.06)';
-  ctx.fillRect(88, 246, W - 176, 152);
+  ctx.fillRect(88, 246, W - 176, 156);
   ctx.strokeStyle = 'rgba(41, 28, 17, 0.35)';
   ctx.lineWidth = 2;
-  ctx.strokeRect(88, 246, W - 176, 152);
+  ctx.strokeRect(88, 246, W - 176, 156);
+
+  const covText = script.coverage
+    ? script.coverage.completionStatus === 'complete'
+      ? isZh
+        ? ` | 覆盖率 100%`
+        : ` | Coverage 100%`
+      : isZh
+        ? ` | ⚠ 部分审查 (${Math.round(script.coverage.fileCoverageRatio * 100)}%)`
+        : ` | ⚠ Partial (${Math.round(script.coverage.fileCoverageRatio * 100)}%)`
+    : '';
 
   ctx.textAlign = 'left';
   ctx.fillStyle = '#573d26';
   ctx.font = '700 20px "JetBrains Mono", monospace';
-  ctx.fillText(`${isZh ? '案件编号' : 'CASE NO.'}: ${script.verdict.caseNumber}`, 114, 286);
+  ctx.fillText(`${isZh ? '案件编号' : 'CASE NO.'}: ${script.verdict.caseNumber}${covText}`, 114, 286);
   ctx.fillText(
     `${isZh ? '涉案仓库' : 'DEFENDANT'}: ${script.metadata.repoName} · ${script.metadata.refLabel}`,
     114,
@@ -173,7 +172,6 @@ function drawPosterToCanvas(canvas: HTMLCanvasElement, script: TrialScript, fina
         : '罪 名 成 立'
     : verdictType.replace('_', ' ');
 
-  // Left: Score & Grade Block
   ctx.fillStyle = '#1f160f';
   ctx.fillRect(88, 428, 300, 180);
   ctx.strokeStyle = '#d97706';
@@ -219,23 +217,27 @@ function drawPosterToCanvas(canvas: HTMLCanvasElement, script: TrialScript, fina
   ctx.textAlign = 'left';
   ctx.fillStyle = '#7f1d1d';
   ctx.font = isZh ? '900 28px "Noto Sans SC", sans-serif' : '900 26px Georgia, serif';
-  ctx.fillText(isZh ? '一、起诉罪名与法医证物' : 'I. INDICTMENT & FORENSIC CHARGES', 88, 668);
+  ctx.fillText(isZh ? '一、成立罪名与核验证物' : 'I. CONFIRMED INDICTMENT & EXHIBITS', 88, 668);
   ctx.fillStyle = '#7f1d1d';
   ctx.fillRect(88, 680, W - 176, 2);
 
   const charges = script.verdict.charges.slice(0, 4);
   let cursorY = 724;
   if (charges.length === 0) {
-    ctx.fillStyle = '#15803d';
-    ctx.font = '700 24px "Noto Sans SC", sans-serif';
-    ctx.fillText(
-      isZh
-        ? '✓ 全量 diff 经静态与庭审检视无重大瑕疵，准予立刻合并（LGTM）！'
-        : '✓ Zero major violations found. Approved for immediate merge (LGTM)!',
-      98,
-      cursorY,
-    );
-    cursorY += 64;
+    ctx.fillStyle = script.verdict.isIncompleteReview ? '#b45309' : '#15803d';
+    ctx.font = '700 23px "Noto Sans SC", sans-serif';
+    const cleanText = script.verdict.isIncompleteReview
+      ? isZh
+        ? `⚠ 已审文件未发现成立缺陷，但因审查未达 100% 完整覆盖，依法不签发完整无罪认证。`
+        : `⚠ Zero confirmed defects in reviewed files, but full acquittal withheld due to partial coverage.`
+      : isZh
+        ? '✓ 全量 diff 经静态与多智能体核验无成立重大缺陷，准予合并（LGTM）！'
+        : '✓ Zero confirmed defects found across complete review. Approved to merge (LGTM)!';
+    const wrappedClean = wrapText(ctx, cleanText, W - 196, 2);
+    wrappedClean.forEach((line, idx) => {
+      ctx.fillText(line, 98, cursorY + idx * 32);
+    });
+    cursorY += 68;
   } else {
     for (const c of charges) {
       const tagColor = c.severity === 'critical' ? '#b91c1c' : c.severity === 'major' ? '#b45309' : '#0369a1';
@@ -302,49 +304,33 @@ function drawPosterToCanvas(canvas: HTMLCanvasElement, script: TrialScript, fina
   ctx.textAlign = 'center';
   ctx.fillStyle = '#5c4028';
   ctx.font = '700 20px "JetBrains Mono", monospace';
-  ctx.fillText('OBJECTION.GIT  ·  PUT YOUR SPAGHETTI CODE ON TRIAL  ·  npx objection-git', W / 2, H - 72);
+  ctx.fillText('OBJECTION.GIT V2  ·  EVIDENCE-DRIVEN CODE COURT  ·  npx objection-git', W / 2, H - 72);
 }
 
 export const VerdictPoster: React.FC<VerdictPosterProps> = ({
   script,
-  adjustedScore,
+  hasHumanOverrides = false,
   locale,
+  onOpenEvidence,
+  onResetHumanOverrides,
   onReplay,
   onBackToLobby,
 }) => {
   const t = TRANSLATIONS[locale];
+  const isZh = locale === 'zh';
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [copiedKey, setCopiedKey] = useState<'md' | 'badge' | null>(null);
 
   const severityLabel = (sev: 'critical' | 'major' | 'minor') => {
-    if (locale !== 'zh') return sev.toUpperCase();
+    if (!isZh) return sev.toUpperCase();
     return sev === 'critical' ? '高危' : sev === 'major' ? '较重' : '轻微';
   };
-
-  const finalGrade =
-    adjustedScore >= 92
-      ? 'S'
-      : adjustedScore >= 80
-        ? 'A'
-        : adjustedScore >= 66
-          ? 'B'
-          : adjustedScore >= 50
-            ? 'C'
-            : adjustedScore >= 30
-              ? 'D'
-              : 'F';
-  const finalVerdict =
-    adjustedScore >= 80 && !script.evidence.some((e) => e.severity === 'critical')
-      ? 'NOT_GUILTY'
-      : adjustedScore >= 52 && !script.evidence.some((e) => e.severity === 'critical')
-        ? 'PROBATION'
-        : 'GUILTY';
 
   const syncedTrace = script.agentTrace.map((entry) =>
     entry.stage === 'judge'
       ? {
           ...entry,
-          summary: `${finalVerdict.replace('_', ' ')} (${adjustedScore}/100 · ${finalGrade})`,
+          summary: `${script.verdict.verdict.replace('_', ' ')} (${script.verdict.integrityScore}/100 · ${script.verdict.grade})`,
         }
       : entry,
   );
@@ -352,19 +338,13 @@ export const VerdictPoster: React.FC<VerdictPosterProps> = ({
   const effectiveScript: TrialScript = {
     ...script,
     agentTrace: syncedTrace,
-    verdict: {
-      ...script.verdict,
-      integrityScore: adjustedScore,
-      grade: finalGrade,
-      verdict: finalVerdict,
-    },
   };
 
   useEffect(() => {
     if (canvasRef.current) {
-      drawPosterToCanvas(canvasRef.current, effectiveScript, adjustedScore);
+      drawPosterToCanvas(canvasRef.current, effectiveScript);
     }
-  }, [script, adjustedScore, locale]);
+  }, [script, locale]);
 
   const handleDownloadPng = () => {
     if (!canvasRef.current) return;
@@ -382,7 +362,6 @@ export const VerdictPoster: React.FC<VerdictPosterProps> = ({
       setCopiedKey(kind);
       window.setTimeout(() => setCopiedKey(null), 2000);
     } catch {
-      // Fallback textarea copy
       const el = document.createElement('textarea');
       el.value = text;
       document.body.appendChild(el);
@@ -407,6 +386,18 @@ export const VerdictPoster: React.FC<VerdictPosterProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          {onOpenEvidence && (
+            <button
+              type="button"
+              onClick={onOpenEvidence}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/70 bg-sky-950/70 px-3.5 py-2 text-xs font-bold text-sky-200 hover:border-sky-300"
+            >
+              <Briefcase className="h-3.5 w-3.5" />
+              {isZh
+                ? `核查证物与人工裁量 (${effectiveScript.evidence.length})`
+                : `Audit Findings & Override (${effectiveScript.evidence.length})`}
+            </button>
+          )}
           <button
             type="button"
             onClick={onReplay}
@@ -425,6 +416,59 @@ export const VerdictPoster: React.FC<VerdictPosterProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Incomplete Review Warning Banner */}
+      {(effectiveScript.verdict.isIncompleteReview ||
+        (effectiveScript.coverage && effectiveScript.coverage.completionStatus !== 'complete')) && (
+        <div className="flex items-start gap-3 rounded-xl border-2 border-amber-500/70 bg-amber-950/50 p-4 text-xs text-amber-100">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
+          <div>
+            <div className="font-extrabold text-amber-300">
+              {isZh
+                ? '部分审查提示（未签发完整无罪认证）'
+                : 'Partial Review Notice (Full Acquittal Withheld)'}
+            </div>
+            <p className="mt-0.5 text-amber-100/90">
+              {effectiveScript.coverage?.completionNote ?? effectiveScript.verdict.incompleteReason}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* AI Original Verdict vs Human-Adjusted Final Verdict Distinction */}
+      {hasHumanOverrides && effectiveScript.aiOriginalVerdict && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-purple-400/50 bg-purple-950/35 px-4 py-3 text-xs">
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="inline-flex items-center gap-1.5 font-extrabold text-purple-200">
+              <Scale className="h-4 w-4 text-purple-300" />
+              {isZh ? '人机协同裁决对比：' : 'AI vs. Human-Adjusted Verdict:'}
+            </span>
+            <span className="font-mono text-slate-300">
+              {isZh ? 'AI 原始审查结果' : 'AI Original'}:{' '}
+              <strong>
+                {effectiveScript.aiOriginalVerdict.verdict} ({effectiveScript.aiOriginalVerdict.integrityScore}/100 ·{' '}
+                {effectiveScript.aiOriginalVerdict.grade})
+              </strong>
+            </span>
+            <span className="font-mono text-amber-300">
+              → {isZh ? '人工复核最终裁决' : 'Final Ruling'}:{' '}
+              <strong>
+                {effectiveScript.verdict.verdict} ({effectiveScript.verdict.integrityScore}/100 ·{' '}
+                {effectiveScript.verdict.grade})
+              </strong>
+            </span>
+          </div>
+          {onResetHumanOverrides && (
+            <button
+              type="button"
+              onClick={onResetHumanOverrides}
+              className="rounded border border-purple-400/50 bg-purple-900/50 px-2.5 py-1 font-bold text-purple-100 hover:bg-purple-800/60"
+            >
+              {isZh ? '重置全部人工裁量' : 'Reset Overrides'}
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Main Split: Left Shareable Poster Canvas | Right Actions & Remediation */}
       <div className="grid gap-6 lg:grid-cols-12">
@@ -466,21 +510,35 @@ export const VerdictPoster: React.FC<VerdictPosterProps> = ({
         <div className="lg:col-span-6 space-y-5">
           {/* Charges List */}
           <div className="court-panel rounded-2xl border border-slate-800 p-5">
-            <h3 className="mb-3 flex items-center gap-2 text-base font-black text-red-400">
-              <ShieldAlert className="h-5 w-5" />
-              {t.chargesHeading} ({effectiveScript.verdict.charges.length})
-            </h3>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h3 className="flex items-center gap-2 text-base font-black text-red-400">
+                <ShieldAlert className="h-5 w-5" />
+                {t.chargesHeading} ({effectiveScript.verdict.charges.length})
+              </h3>
+              {(effectiveScript.verdict.rejectedFindingsCount ?? 0) > 0 && (
+                <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[10px] text-slate-300">
+                  {isZh
+                    ? `已过滤/驳回误报 ${effectiveScript.verdict.rejectedFindingsCount} 项`
+                    : `${effectiveScript.verdict.rejectedFindingsCount} FP(s) dismissed`}
+                </span>
+              )}
+            </div>
+
             {effectiveScript.verdict.charges.length === 0 ? (
               <p className="rounded-lg border border-emerald-500/30 bg-emerald-950/30 p-3 text-sm text-emerald-200">
-                {locale === 'zh'
-                  ? '零重大罪名！这份代码值得在团队周会上通报表扬。'
-                  : 'Zero major charges filed! Frame this diff and hang it in the office.'}
+                {effectiveScript.verdict.isIncompleteReview
+                  ? isZh
+                    ? '已审查文件未发现成立重大缺陷；如需签发完整无罪认证，请开启深度模式完成 100% 文件覆盖。'
+                    : 'Zero confirmed defects in reviewed files; run Deep mode for 100% coverage acquittal.'
+                  : isZh
+                    ? '零成立重大罪名！这份代码经受住了完整证据核验。'
+                    : 'Zero confirmed defects filed! Clean diff verified.'}
               </p>
             ) : (
               <div className="space-y-2.5">
                 {effectiveScript.verdict.charges.map((c, idx) => (
                   <div
-                    key={idx}
+                    key={c.findingId ?? idx}
                     className="flex items-start justify-between gap-3 rounded-lg border border-slate-800 bg-slate-950/70 p-3"
                   >
                     <div>
@@ -525,8 +583,14 @@ export const VerdictPoster: React.FC<VerdictPosterProps> = ({
             </ol>
           </div>
 
-          {/* Agent Pipeline Summary */}
-          <AgentPipelineBar trace={effectiveScript.agentTrace} locale={locale} columns={2} />
+          {/* Agent Pipeline & Observability Summary */}
+          <AgentPipelineBar
+            trace={effectiveScript.agentTrace}
+            telemetry={effectiveScript.telemetry}
+            coverage={effectiveScript.coverage}
+            locale={locale}
+            columns={2}
+          />
         </div>
       </div>
     </div>

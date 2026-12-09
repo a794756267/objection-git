@@ -1,0 +1,107 @@
+{
+  "dev01_verdictposter_font": {
+    "sampleId": "DEV-01",
+    "filePath": "packages/web/src/components/VerdictPoster.tsx",
+    "keyword": "noto sans sc",
+    "classification": "TP_EXTRA",
+    "note": "Verified against VerdictPoster.tsx:241,273,280,309 and Maintainer Review Comment r4852979926: Noto Sans SC placed ahead of Noto Sans JP for ja canvas calls."
+  },
+  "dev01_cli_banner": {
+    "sampleId": "DEV-01",
+    "filePath": "packages/cli/src/terminalCourt.ts",
+    "keyword": "cli",
+    "classification": "TP_EXTRA",
+    "note": "Verified against terminalCourt.ts:28: Japanese full-width courtroom title shifts the right ASCII box border ║ out of alignment."
+  },
+  "dev02_compose_next_overrun": {
+    "sampleId": "DEV-02",
+    "filePath": "src/helper/handler/compose-handlers.ts",
+    "keyword": "handlers[i]",
+    "classification": "TP_EXTRA",
+    "note": "Verified against compose-handlers.ts:46,68-73: middleware-only overload returns MiddlewareHandler (c, next), but composed ignores external next and calls handlers[handlers.length] (undefined -> TypeError) when last middleware calls next()."
+  },
+  "dev02_compose_finalized_overwrite": {
+    "sampleId": "DEV-02",
+    "filePath": "src/helper/handler/compose-handlers.ts",
+    "keyword": "finalized",
+    "classification": "TP_EXTRA",
+    "note": "Verified against compose-handlers.ts:80-82: unconditionally overwrites c.res without checking c.finalized, diverging from Hono's compose() semantics."
+  },
+  "dev02_factory_exports": {
+    "sampleId": "DEV-02",
+    "filePath": "src/helper/factory/index.ts",
+    "keyword": "definehandler",
+    "classification": "UNVERIFIED",
+    "note": "Compared against mid-PR commit 9283c1559b, exports were moved from hono/factory to hono/handler; whether external callers relied on the unmerged branch export is context-dependent."
+  },
+  "dev04_nested_svg_emit": {
+    "sampleId": "DEV-04",
+    "filePath": "packages/vite/src/node/plugins/asset.ts",
+    "keyword": "bundle",
+    "classification": "TP_EXTRA",
+    "note": "Verified against asset.ts:443 & 477: Object.values(bundle) snapshots assets before emitFile() adds newly referenced SVGs, so nested SVG references inside newly emitted SVGs are skipped."
+  },
+  "dev04_split_query_fragment": {
+    "sampleId": "DEV-04",
+    "filePath": "packages/vite/src/node/plugins/asset.ts",
+    "keyword": "split",
+    "classification": "TP_EXTRA",
+    "note": "Verified against asset.ts:468: url.split(/(?=[?#])/, 2) in JS truncates the array at 2 elements, silently dropping #fragment on URLs containing both ?query and #fragment (e.g. sprite.svg?v=1#icon)."
+  },
+  "hold01_url_parse_node18_test_crash": {
+    "sampleId": "HOLD-01",
+    "filePath": "packages/zod/src/v4/core/tests/url-no-canparse.test.ts",
+    "keyword": "defineproperty",
+    "classification": "TP_EXTRA",
+    "note": "Verified against url-no-canparse.test.ts:6 & 11: Object.getOwnPropertyDescriptor(NativeURL, 'parse')! returns undefined on Node 18/20 where URL.parse does not exist, causing Object.defineProperty(NativeURL, 'parse', undefined) in beforeEach to throw TypeError."
+  },
+  "hold01_compile_diff_url_parse": {
+    "sampleId": "HOLD-01",
+    "filePath": "packages/zod/src/v4/core/tests/compile-differential.test.ts",
+    "keyword": "url.parse",
+    "classification": "TP_EXTRA",
+    "note": "Verified against compile-differential.test.ts:677: test stubs URL.parse and asserts full parser throws stub marker, failing on Node 18/20 runtimes where Zod falls back to new URL()."
+  },
+  "hold03_changelog_false_claim": {
+    "sampleId": "HOLD-03",
+    "filePath": "PRE_RELEASE_CHANGELOG.md",
+    "keyword": "mergeconfig",
+    "classification": "TP_EXTRA",
+    "note": "Verified against PRE_RELEASE_CHANGELOG.md:22 & lib/core/Axios.js:135: changelog falsely claims mergeConfig reads only own enumerable keys while Axios.js still loses prototype properties."
+  },
+  "hold05_html_signal_array_flattening": {
+    "sampleId": "HOLD-05",
+    "filePath": "src/helper/html/index.ts",
+    "keyword": "flat",
+    "classification": "TP_EXTRA",
+    "note": "Verified against src/helper/html/index.ts:46-50: children[i--] = child.value bypasses upfront values.flat(Infinity); an array-valued Signal falls into child.toString() on next iteration and joins children with commas."
+  },
+  "hold05_dom_prototype_attr_crash": {
+    "sampleId": "HOLD-05",
+    "filePath": "src/jsx/dom/render.ts",
+    "keyword": "prototype",
+    "classification": "TP_EXTRA",
+    "note": "Verified against src/jsx/dom/render.ts:189-195: bindings = {} is a plain object rather than Object.create(null), so bindings['toString'] or bindings['constructor'] resolves to Object.prototype methods and crashes at binding[0]()."
+  },
+  "hold05_effect_initial_throw_leak": {
+    "sampleId": "HOLD-05",
+    "filePath": "src/jsx/signal/index.ts",
+    "keyword": "createeffect",
+    "classification": "TP_EXTRA",
+    "note": "Verified against src/jsx/signal/index.ts:292-301: createEffect calls run() synchronously before returning its disposer; if fn reads a signal and throws on initial run, reactive remains permanently subscribed with no disposer returned."
+  },
+  "hold05_failed_first_render_observer_leak": {
+    "sampleId": "HOLD-05",
+    "filePath": "src/jsx/signal/index.ts",
+    "keyword": "untrack(observer)",
+    "classification": "TP_EXTRA",
+    "note": "Verified against src/jsx/signal/index.ts:358-368: when fn throws on first render (observer.c === undefined), catch calls dispose() (which only disposes child effects) without calling untrack(observer), leaking observer subscriptions."
+  },
+  "hold05_dispose_cleanup_exception_isolation": {
+    "sampleId": "HOLD-05",
+    "filePath": "src/jsx/signal/index.ts",
+    "keyword": "created.length",
+    "classification": "TP_EXTRA",
+    "note": "Verified against src/jsx/signal/index.ts:340-344: created.forEach invokes disposers without try/finally; one throwing cleanup aborts remaining disposers and skips created.length = 0."
+  }
+}

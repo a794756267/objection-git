@@ -1,6 +1,6 @@
 {
   "name": "@objection-git/core",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Core diff parser, static forensic rules, offline courtroom script generator, and Multi-Agent adversarial engine for Objection.git.",
   "type": "module",
   "main": "./dist/index.js",

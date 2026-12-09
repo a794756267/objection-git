@@ -10,14 +10,20 @@ import {
   VolumeX,
 } from 'lucide-react';
 import {
+  applyHumanOverridesToScript,
   buildOfflineTrialScript,
   fetchGitHubCase,
   loadPresetTrial,
+  reReviewSingleFinding,
   runMultiAgentTrial,
   type AgentTraceEntry,
   type CaseInput,
+  type ContextFileSnippet,
+  type ContextProvider,
+  type HumanFindingOverride,
   type Locale,
   type MultiAgentConfig,
+  type ReviewTelemetry,
   type TrialScript,
 } from '@objection-git/core';
 import { chiptuneAudio } from './audio/chiptuneEngine';
@@ -37,6 +43,9 @@ const STORAGE_KEY_LOCALE = 'objection_git_locale_v1';
 
 const DEFAULT_AGENT_CONFIG: MultiAgentConfig = {
   enabled: false,
+  reviewMode: 'deep',
+  maxApiCalls: 12,
+  maxConcurrency: 3,
   perRoleOverride: false,
   defaultModel: {
     provider: 'openai-compatible',
@@ -44,7 +53,7 @@ const DEFAULT_AGENT_CONFIG: MultiAgentConfig = {
     apiKey: '',
     model: 'gpt-4o-mini',
   },
-  temperature: 0.75,
+  temperature: 0.2,
 };
 
 function loadInitialLocale(): Locale {
@@ -65,6 +74,25 @@ function loadInitialAgentConfig(): MultiAgentConfig {
   }
 }
 
+function createCliHttpContextProvider(): ContextProvider {
+  return {
+    async readFile(req): Promise<ContextFileSnippet | null> {
+      try {
+        const res = await fetch('/api/local-context', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(req),
+        });
+        if (!res.ok) return null;
+        const data = (await res.json()) as { snippet?: ContextFileSnippet | null };
+        return data.snippet ?? null;
+      } catch {
+        return null;
+      }
+    },
+  };
+}
+
 export function App() {
   const [locale, setLocale] = useState<Locale>(loadInitialLocale);
   const [view, setView] = useState<AppView>('lobby');
@@ -77,9 +105,14 @@ export function App() {
   const [cliProxyUrl, setCliProxyUrl] = useState<string | undefined>(undefined);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [liveTrace, setLiveTrace] = useState<AgentTraceEntry[]>([]);
+  const [liveTelemetry, setLiveTelemetry] = useState<ReviewTelemetry | undefined>(undefined);
 
-  // Active Trial State
-  const [script, setScript] = useState<TrialScript | null>(null);
+  // Active Trial & Idempotent Human-in-the-Loop State
+  const [baseScript, setBaseScript] = useState<TrialScript | null>(null);
+  const [humanOverrides, setHumanOverrides] = useState<Record<string, HumanFindingOverride>>({});
+  const [reReviewingId, setReReviewingId] = useState<string | null>(null);
+  const activeContextProviderRef = useRef<ContextProvider | undefined>(undefined);
+
   const [beatIndex, setBeatIndex] = useState(0);
   const [typedLen, setTypedLen] = useState(0);
   const [autoPlay, setAutoPlay] = useState(false);
@@ -87,14 +120,19 @@ export function App() {
   const [evidenceOpen, setEvidenceOpen] = useState(false);
   const [cutInNonce, setCutInNonce] = useState(0);
   const [shakeNonce, setShakeNonce] = useState(0);
-  const [integrityScore, setIntegrityScore] = useState(100);
-  const [judgeDeltaTotal, setJudgeDeltaTotal] = useState(0);
+  const [stageIntegrityScore, setStageIntegrityScore] = useState(100);
   const [decisionsByBeat, setDecisionsByBeat] = useState<
     Record<string, { choice: 'sustain' | 'overrule'; reply: string }>
   >({});
 
-  // Track which beat already applied damage so prev/next doesn't double-subtract
   const damagedBeatsRef = useRef<Set<string>>(new Set());
+
+  // Canonical effective script reflecting any idempotent human overrides
+  const script = useMemo(() => {
+    if (!baseScript) return null;
+    if (Object.keys(humanOverrides).length === 0) return baseScript;
+    return applyHumanOverridesToScript(baseScript, humanOverrides);
+  }, [baseScript, humanOverrides]);
 
   const t = TRANSLATIONS[locale];
   const currentBeat = script ? script.beats[beatIndex] : null;
@@ -103,7 +141,10 @@ export function App() {
 
   const activeEvidence = useMemo(() => {
     if (!script || !currentBeat?.evidenceId) return undefined;
-    return script.evidence.find((e) => e.id === currentBeat.evidenceId);
+    return (
+      script.evidence.find((e) => e.id === currentBeat.evidenceId) ??
+      script.allFindings?.find((e) => e.id === currentBeat.evidenceId)
+    );
   }, [script, currentBeat]);
 
   // Detect local CLI server (`/api/local-case`) on startup
@@ -111,12 +152,24 @@ export function App() {
     let cancelled = false;
     fetch('/api/local-case')
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { caseInput?: CaseInput; proxyUrl?: string } | null) => {
-        if (!cancelled && data?.caseInput) {
-          setLocalCliCase(data.caseInput);
-          if (data.proxyUrl) setCliProxyUrl(data.proxyUrl);
-        }
-      })
+      .then(
+        (
+          data: {
+            caseInput?: CaseInput;
+            proxyUrl?: string;
+            hasContextEndpoint?: boolean;
+          } | null,
+        ) => {
+          if (!cancelled && data?.caseInput) {
+            const hydrated: CaseInput = {
+              ...data.caseInput,
+              contextProvider: data.hasContextEndpoint ? createCliHttpContextProvider() : undefined,
+            };
+            setLocalCliCase(hydrated);
+            if (data.proxyUrl) setCliProxyUrl(data.proxyUrl);
+          }
+        },
+      )
       .catch(() => {
         // Static web hosting (GitHub Pages / Vercel) — ignore silently
       });
@@ -125,15 +178,14 @@ export function App() {
     };
   }, []);
 
-  // Persist locale
   const toggleLocale = () => {
     const next: Locale = locale === 'en' ? 'zh' : 'en';
     setLocale(next);
     window.localStorage.setItem(STORAGE_KEY_LOCALE, next);
-    // If watching a preset case in trial/verdict, hot-reload its localized script cleanly
-    if (script && script.engineMode === 'preset') {
-      const reloaded = loadPresetTrial(script.metadata.id, next);
-      setScript(reloaded);
+    if (baseScript && baseScript.engineMode === 'preset') {
+      const reloaded = loadPresetTrial(baseScript.metadata.id, next);
+      setBaseScript(reloaded);
+      setHumanOverrides({});
       setTypedLen(reloaded.beats[Math.min(beatIndex, reloaded.beats.length - 1)]?.text.length ?? 0);
     }
   };
@@ -141,6 +193,15 @@ export function App() {
   const handleSaveAgentConfig = (next: MultiAgentConfig) => {
     setAgentConfig(next);
     window.localStorage.setItem(STORAGE_KEY_AGENT, JSON.stringify(next));
+  };
+
+  const handleToggleReviewMode = () => {
+    const nextMode = (agentConfig.reviewMode ?? 'deep') === 'deep' ? 'fast' : 'deep';
+    handleSaveAgentConfig({
+      ...agentConfig,
+      reviewMode: nextMode,
+      maxApiCalls: nextMode === 'fast' ? 4 : 12,
+    });
   };
 
   const toggleMute = useCallback(() => {
@@ -151,15 +212,14 @@ export function App() {
     });
   }, []);
 
-  // Enter trial helper
   const beginTrialWithScript = useCallback((nextScript: TrialScript) => {
     chiptuneAudio.unlock();
     damagedBeatsRef.current = new Set();
-    setScript(nextScript);
+    setBaseScript(nextScript);
+    setHumanOverrides({});
     setBeatIndex(0);
     setTypedLen(0);
-    setIntegrityScore(100);
-    setJudgeDeltaTotal(0);
+    setStageIntegrityScore(100);
     setDecisionsByBeat({});
     setAutoPlay(false);
     setEvidenceOpen(false);
@@ -171,6 +231,8 @@ export function App() {
     async (input: CaseInput) => {
       chiptuneAudio.unlock();
       setErrorMessage(null);
+      activeContextProviderRef.current = input.contextProvider;
+
       const effectiveCfg: MultiAgentConfig = {
         ...agentConfig,
         proxyUrl: cliProxyUrl ?? agentConfig.proxyUrl,
@@ -179,9 +241,13 @@ export function App() {
       if (effectiveCfg.enabled && effectiveCfg.defaultModel.model.trim()) {
         setView('loading');
         setLiveTrace([]);
+        setLiveTelemetry(undefined);
         try {
           const result = await runMultiAgentTrial(input, locale, effectiveCfg, {
-            onProgress: (trace) => setLiveTrace(trace),
+            onProgress: (trace, tel) => {
+              setLiveTrace(trace);
+              if (tel) setLiveTelemetry(tel);
+            },
           });
           beginTrialWithScript(result);
         } catch (err) {
@@ -197,6 +263,7 @@ export function App() {
   );
 
   const handleStartPreset = (presetId: string) => {
+    activeContextProviderRef.current = undefined;
     const presetScript = loadPresetTrial(presetId, locale);
     beginTrialWithScript(presetScript);
   };
@@ -204,13 +271,14 @@ export function App() {
   const handleStartGithub = async (url: string, token?: string) => {
     setErrorMessage(null);
     setView('loading');
+    setLiveTelemetry(undefined);
     setLiveTrace([
       {
         stage: 'clerk',
-        roleLabel: locale === 'zh' ? 'GitHub 取证专员' : 'GitHub Evidence Clerk',
-        modelLabel: 'GitHub REST API',
+        roleLabel: locale === 'zh' ? 'GitHub 全量取证书记员' : 'GitHub Evidence Clerk',
+        modelLabel: 'GitHub Paginated REST API',
         status: 'running',
-        summary: locale === 'zh' ? `正在拉取 ${url} 的真实代码 Diff...` : `Fetching diff from ${url}...`,
+        summary: locale === 'zh' ? `正在分页拉取 ${url} 的完整代码 Diff...` : `Fetching paginated diff from ${url}...`,
       },
     ]);
     try {
@@ -240,7 +308,59 @@ export function App() {
     }
   };
 
-  // Trigger beat audio, BGM, cut-in, screen shake, and integrity bar damage when beat changes
+  // Idempotent per-finding Human-in-the-Loop override handler
+  const handleUpdateHumanOverride = useCallback(
+    (
+      findingId: string,
+      override: Omit<HumanFindingOverride, 'findingId' | 'updatedAt'> | null,
+    ) => {
+      setHumanOverrides((prev) => {
+        if (!override) {
+          const copy = { ...prev };
+          delete copy[findingId];
+          return copy;
+        }
+        return {
+          ...prev,
+          [findingId]: {
+            findingId,
+            ...override,
+            updatedAt: new Date().toISOString(),
+          },
+        };
+      });
+    },
+    [],
+  );
+
+  const handleReReviewFinding = useCallback(
+    async (findingId: string) => {
+      if (!baseScript || !agentConfig.enabled) return;
+      setReReviewingId(findingId);
+      try {
+        const effectiveCfg: MultiAgentConfig = {
+          ...agentConfig,
+          proxyUrl: cliProxyUrl ?? agentConfig.proxyUrl,
+        };
+        const updated = await reReviewSingleFinding({
+          script: baseScript,
+          findingId,
+          config: effectiveCfg,
+          contextProvider: activeContextProviderRef.current,
+        });
+        setBaseScript(updated);
+        // Clear stale manual override on re-reviewed finding so fresh AI ruling is visible
+        handleUpdateHumanOverride(findingId, null);
+      } catch (err) {
+        setErrorMessage(err instanceof Error ? err.message : String(err));
+      } finally {
+        setReReviewingId(null);
+      }
+    },
+    [baseScript, agentConfig, cliProxyUrl, handleUpdateHumanOverride],
+  );
+
+  // Trigger beat audio, BGM, cut-in, screen shake, and dramatic stage bar animation
   useEffect(() => {
     if (view !== 'trial' || !currentBeat) return;
 
@@ -264,19 +384,17 @@ export function App() {
     }
     if (currentBeat.damageToIntegrity && !damagedBeatsRef.current.has(currentBeat.id)) {
       damagedBeatsRef.current.add(currentBeat.id);
-      setIntegrityScore((prev) => Math.max(0, prev - (currentBeat.damageToIntegrity ?? 0)));
+      setStageIntegrityScore((prev) => Math.max(0, prev - (currentBeat.damageToIntegrity ?? 0)));
       if (!currentBeat.sfx) {
         chiptuneAudio.playSfx('damage');
       }
     }
   }, [view, currentBeat]);
 
-  // Reset scroll to top on view transitions so stage always starts cleanly framed
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [view]);
 
-  // Stop BGM when leaving trial
   useEffect(() => {
     if (view === 'lobby') {
       chiptuneAudio.stopBgm();
@@ -323,7 +441,6 @@ export function App() {
     }
   }, [script, currentBeat, typedLen, beatIndex, decisionsByBeat]);
 
-  // Auto-play progression
   useEffect(() => {
     if (view !== 'trial' || !autoPlay || !currentBeat || isTyping) return;
     if (currentBeat.interactiveDecision && !decisionsByBeat[currentBeat.id]) return;
@@ -335,7 +452,6 @@ export function App() {
     return () => clearTimeout(timer);
   }, [view, autoPlay, currentBeat, isTyping, speedMultiplier, decisionsByBeat, handleAdvance]);
 
-  // Keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
@@ -366,22 +482,29 @@ export function App() {
   const handleJudgeDecision = (choice: 'sustain' | 'overrule') => {
     if (!currentBeat?.interactiveDecision) return;
     const dec = currentBeat.interactiveDecision;
-    const delta = choice === 'sustain' ? dec.sustainDelta : dec.overruleDelta;
     const reply = choice === 'sustain' ? dec.sustainReply : dec.overruleReply;
+    const targetFindingId = dec.findingId ?? currentBeat.evidenceId;
 
     chiptuneAudio.playSfx('gavel');
     setShakeNonce((n) => n + 1);
-    setIntegrityScore((prev) => Math.max(0, Math.min(100, prev + delta)));
-    setJudgeDeltaTotal((prev) => prev + delta);
+
+    if (targetFindingId) {
+      handleUpdateHumanOverride(targetFindingId, {
+        action: choice === 'sustain' ? 'accept' : 'reject',
+      });
+    }
+
     setDecisionsByBeat((prev) => ({
       ...prev,
       [currentBeat.id]: { choice, reply },
     }));
   };
 
-  const finalVerdictScore = script
-    ? Math.max(0, Math.min(100, script.verdict.integrityScore + judgeDeltaTotal))
-    : 100;
+  // Sync displayed stage integrity bar cleanly when overrides change or on final judge beat
+  const displayedStageScore =
+    script && (Object.keys(humanOverrides).length > 0 || beatIndex === script.beats.length - 1)
+      ? script.verdict.integrityScore
+      : stageIntegrityScore;
 
   return (
     <div className="min-h-screen text-slate-100">
@@ -405,7 +528,7 @@ export function App() {
                   Objection<span className="text-red-500">.git</span>
                 </div>
                 <div className="hidden text-[10px] font-mono text-slate-400 sm:block">
-                  SUPREME CODE COURT
+                  SUPREME CODE COURT · V2
                 </div>
               </div>
             </button>
@@ -491,6 +614,7 @@ export function App() {
             onStartPasted={handleStartPasted}
             onStartLocalCli={handleStartLocalCli}
             onOpenModelSettings={() => setModelModalOpen(true)}
+            onToggleReviewMode={handleToggleReviewMode}
           />
         )}
 
@@ -501,35 +625,33 @@ export function App() {
               <h2 className="mt-4 text-xl font-black text-white">{t.deliberatingTitle}</h2>
               <p className="mt-1.5 text-sm text-slate-300">{t.deliberatingDesc}</p>
             </div>
-            <AgentPipelineBar trace={liveTrace} locale={locale} />
+            <AgentPipelineBar trace={liveTrace} telemetry={liveTelemetry} locale={locale} />
           </div>
         )}
 
         {view === 'trial' && script && currentBeat && (
           <div className={`mx-auto w-full space-y-3 ${cinemaMode ? 'max-w-4xl' : 'max-w-[760px] pb-8'}`}>
-            {/* Case Header Strip */}
             {!cinemaMode && (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/85 px-4 py-2 text-xs">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded bg-red-600/20 px-2 py-0.5 font-mono font-bold text-red-300 border border-red-500/40">
                     {script.engineMode === 'multi_agent_llm'
-                      ? t.modeMultiAgent
+                      ? `${t.modeMultiAgent} (${(script.reviewMode ?? 'deep').toUpperCase()})`
                       : script.engineMode === 'preset'
                         ? t.modePreset
                         : t.modeOffline}
                   </span>
                   <span className="font-bold text-white">{script.metadata.title}</span>
                   <span className="font-mono text-slate-400">
-                    ({script.metadata.repoName} · +{script.metadata.additions}/-{script.metadata.deletions})
+                    ({script.metadata.repoName} · {script.metadata.filesChanged} files · +{script.metadata.additions}/-{script.metadata.deletions})
                   </span>
                 </div>
                 <span className="font-mono text-amber-300">
-                  {locale === 'zh' ? `清白值 ${integrityScore}%` : `Integrity ${integrityScore}%`}
+                  {locale === 'zh' ? `清白值 ${displayedStageScore}%` : `Integrity ${displayedStageScore}%`}
                 </span>
               </div>
             )}
 
-            {/* Pixel Courtroom Stage + Dialogue Box */}
             <div>
               <StageCanvas
                 speaker={currentBeat.speaker}
@@ -540,7 +662,7 @@ export function App() {
                 cutIn={currentBeat.cutIn}
                 cutInNonce={cutInNonce}
                 shakeNonce={shakeNonce}
-                integrityScore={integrityScore}
+                integrityScore={displayedStageScore}
                 activeEvidence={activeEvidence}
                 locale={locale}
                 caseNumber={script.verdict.caseNumber}
@@ -573,25 +695,43 @@ export function App() {
               />
             </div>
 
-            {!cinemaMode && <AgentPipelineBar trace={script.agentTrace} locale={locale} compact />}
-
-            <EvidenceDrawer
-              open={evidenceOpen}
-              evidence={script.evidence}
-              highlightedId={currentBeat.evidenceId}
-              locale={locale}
-              onClose={() => setEvidenceOpen(false)}
-            />
+            {!cinemaMode && (
+              <AgentPipelineBar
+                trace={script.agentTrace}
+                telemetry={script.telemetry}
+                coverage={script.coverage}
+                locale={locale}
+                compact
+              />
+            )}
           </div>
         )}
 
         {view === 'verdict' && script && (
           <VerdictPoster
             script={script}
-            adjustedScore={finalVerdictScore}
+            hasHumanOverrides={Object.keys(humanOverrides).length > 0}
             locale={locale}
-            onReplay={() => beginTrialWithScript(script)}
+            onOpenEvidence={() => setEvidenceOpen(true)}
+            onResetHumanOverrides={() => setHumanOverrides({})}
+            onReplay={() => beginTrialWithScript(baseScript ?? script)}
             onBackToLobby={() => setView('lobby')}
+          />
+        )}
+
+        {script && (
+          <EvidenceDrawer
+            open={evidenceOpen}
+            evidence={script.evidence}
+            allFindings={script.allFindings}
+            humanOverrides={humanOverrides}
+            canReReviewWithLlm={Boolean(agentConfig.enabled && script.engineMode === 'multi_agent_llm')}
+            reReviewingId={reReviewingId}
+            highlightedId={currentBeat?.evidenceId}
+            locale={locale}
+            onUpdateOverride={handleUpdateHumanOverride}
+            onReReviewFinding={(fid) => void handleReReviewFinding(fid)}
+            onClose={() => setEvidenceOpen(false)}
           />
         )}
       </main>

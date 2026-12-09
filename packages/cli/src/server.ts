@@ -3,7 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
-import { callLLMProvider, type CaseInput, type RoleModelConfig } from '@objection-git/core';
+import {
+  callLLMWithTelemetry,
+  type CaseInput,
+  type ContextFileReadRequest,
+  type RoleModelConfig,
+} from '@objection-git/core';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -67,6 +72,9 @@ export async function startLocalCourtroomServer(options: {
     throw new Error('Web courtroom bundle not found. Run `pnpm build` first.');
   }
 
+  // Strip non-serializable contextProvider function when sending CaseInput JSON to browser
+  const { contextProvider, ...serializableCaseInput } = options.caseInput;
+
   const server = http.createServer(async (req, res) => {
     const reqUrl = new URL(req.url ?? '/', 'http://127.0.0.1');
 
@@ -74,10 +82,33 @@ export async function startLocalCourtroomServer(options: {
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(
         JSON.stringify({
-          caseInput: options.caseInput,
+          caseInput: serializableCaseInput,
           proxyUrl: '/api/llm-proxy',
+          hasContextEndpoint: Boolean(contextProvider),
         }),
       );
+      return;
+    }
+
+    if (req.method === 'POST' && reqUrl.pathname === '/api/local-context') {
+      if (!contextProvider) {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ snippet: null }));
+        return;
+      }
+      try {
+        const chunks: Buffer[] = [];
+        for await (const chunk of req) {
+          chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+        }
+        const body = JSON.parse(Buffer.concat(chunks).toString('utf8')) as ContextFileReadRequest;
+        const snippet = await contextProvider.readFile(body);
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ snippet }));
+      } catch {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ snippet: null }));
+      }
       return;
     }
 
@@ -99,9 +130,26 @@ export async function startLocalCourtroomServer(options: {
           return;
         }
 
-        const text = await callLLMProvider(body.config, body.messages, { temperature: body.temperature });
+        const { text, metric } = await callLLMWithTelemetry({
+          stage: 'cli-proxy',
+          cfg: body.config,
+          messages: body.messages,
+          temperature: body.temperature ?? 0.2,
+          timeoutMs: 95_000,
+        });
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify({ text }));
+        res.end(
+          JSON.stringify({
+            text,
+            usage: {
+              promptTokens: metric.promptTokens,
+              completionTokens: metric.completionTokens,
+              reasoningTokens: metric.reasoningTokens,
+              cachedTokens: metric.cachedTokens,
+              totalTokens: metric.totalTokens,
+            },
+          }),
+        );
       } catch (err) {
         res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify({ error: err instanceof Error ? err.message : String(err) }));

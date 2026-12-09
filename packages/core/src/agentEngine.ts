@@ -1,12 +1,14 @@
 import { buildCompactDiffSummary, parseUnifiedDiff } from './diffParser.js';
 import { runForensicAnalysis } from './forensicRules.js';
 import { buildOfflineTrialScript, getRoleNames } from './offlineEngine.js';
+import { runReviewEngineV2, type V2ProgressCallback } from './reviewEngineV2.js';
 import type {
   AgentTraceEntry,
   CaseInput,
   EvidenceItem,
   Locale,
   MultiAgentConfig,
+  ReviewTelemetry,
   RoleModelConfig,
   TrialBeat,
   TrialScript,
@@ -15,7 +17,7 @@ import type {
 } from './types.js';
 
 export interface AgentProgressCallback {
-  (trace: AgentTraceEntry[]): void;
+  (trace: AgentTraceEntry[], telemetry?: ReviewTelemetry): void;
 }
 
 interface LLMMessage {
@@ -201,7 +203,23 @@ function resolveModel(config: MultiAgentConfig, role: 'prosecutor' | 'defense' |
   return config.defaultModel;
 }
 
+/**
+ * Primary Multi-Agent entry point: delegates to the V2 Intelligent Review Engine.
+ */
 export async function runMultiAgentTrial(
+  input: CaseInput,
+  locale: Locale,
+  config: MultiAgentConfig,
+  options?: { onProgress?: V2ProgressCallback; fetchImpl?: typeof fetch },
+): Promise<TrialScript> {
+  return runReviewEngineV2(input, locale, config, options);
+}
+
+/**
+ * Preserved V1 legacy 3-call pipeline (60k parser slice + 7.5k compact diff + quota prompt)
+ * strictly for controlled A/B/C/D benchmark reproduction in Phase 4.
+ */
+export async function runLegacyV1MultiAgentTrial(
   input: CaseInput,
   locale: Locale,
   config: MultiAgentConfig,
@@ -215,7 +233,7 @@ export async function runMultiAgentTrial(
 
   const names = getRoleNames(locale);
   const langName = locale === 'zh' ? 'Simplified Chinese (简体中文)' : 'English';
-  const parsed = parseUnifiedDiff(input.diff);
+  const parsed = parseUnifiedDiff(input.diff, 60_000);
   const compactDiff = buildCompactDiffSummary(parsed, 7500);
   const staticEvidence = runForensicAnalysis(parsed, baseline.metadata, locale);
 

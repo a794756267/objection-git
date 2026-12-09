@@ -1,21 +1,31 @@
-import type { DiffLine, ParsedDiff, ParsedDiffFile, ParsedDiffHunk } from './types.js';
+import type {
+  DiffLine,
+  ParsedDiff,
+  ParsedDiffFile,
+  ParsedDiffHunk,
+} from './types.js';
 
-const IGNORED_PATH_PATTERNS: RegExp[] = [
-  /(^|\/)package-lock\.json$/i,
-  /(^|\/)pnpm-lock\.yaml$/i,
-  /(^|\/)yarn\.lock$/i,
-  /(^|\/)bun\.lockb?$/i,
-  /(^|\/)Cargo\.lock$/i,
-  /(^|\/)poetry\.lock$/i,
-  /\.min\.(js|css)$/i,
-  /\.map$/i,
-  /(^|\/)dist\//i,
-  /(^|\/)build\//i,
-  /\.(png|jpg|jpeg|gif|webp|ico|woff2?|ttf|eot|pdf|zip|tar|gz)$/i,
+const IGNORED_PATH_RULES: Array<{ pattern: RegExp; reason: string }> = [
+  { pattern: /(^|\/)package-lock\.json$/i, reason: 'npm lockfile' },
+  { pattern: /(^|\/)pnpm-lock\.yaml$/i, reason: 'pnpm lockfile' },
+  { pattern: /(^|\/)yarn\.lock$/i, reason: 'yarn lockfile' },
+  { pattern: /(^|\/)bun\.lockb?$/i, reason: 'bun lockfile' },
+  { pattern: /(^|\/)Cargo\.lock$/i, reason: 'Cargo lockfile' },
+  { pattern: /(^|\/)poetry\.lock$/i, reason: 'Poetry lockfile' },
+  { pattern: /(^|\/)uv\.lock$/i, reason: 'uv lockfile' },
+  { pattern: /(^|\/)go\.sum$/i, reason: 'Go checksum lockfile' },
+  { pattern: /\.min\.(js|css)$/i, reason: 'minified asset' },
+  { pattern: /\.map$/i, reason: 'source map' },
+  { pattern: /(^|\/)dist\//i, reason: 'generated dist artifact' },
+  { pattern: /(^|\/)build\//i, reason: 'generated build artifact' },
+  { pattern: /\.(png|jpg|jpeg|gif|webp|ico|woff2?|ttf|eot|pdf|zip|tar|gz)$/i, reason: 'binary media/font asset' },
 ];
 
-function shouldIgnorePath(filePath: string): boolean {
-  return IGNORED_PATH_PATTERNS.some((re) => re.test(filePath));
+export function matchIgnoredPath(filePath: string): string | null {
+  for (const rule of IGNORED_PATH_RULES) {
+    if (rule.pattern.test(filePath)) return rule.reason;
+  }
+  return null;
 }
 
 function cleanDiffPath(raw: string): string {
@@ -26,8 +36,7 @@ function cleanDiffPath(raw: string): string {
 
 /**
  * Checks if raw input looks like a unified diff. If the user pasted raw source code,
- * we automatically wrap it as a synthetic single-file unified diff so anyone can
- * put a code snippet on trial immediately.
+ * wraps it as a synthetic single-file unified diff.
  */
 export function normalizeToUnifiedDiff(rawInput: string, fallbackFile = 'suspect.ts'): string {
   const text = rawInput.replace(/\r\n/g, '\n').trim();
@@ -39,14 +48,12 @@ export function normalizeToUnifiedDiff(rawInput: string, fallbackFile = 'suspect
     /^@@ -\d+(,\d+)? \+\d+(,\d+)? @@/m.test(text);
 
   if (hasDiffHeader) {
-    // If it starts directly with @@ (e.g., GitHub API patch snippet), add headers
     if (!/^--- /m.test(text) && !/^diff --git /m.test(text)) {
       return `diff --git a/${fallbackFile} b/${fallbackFile}\n--- a/${fallbackFile}\n+++ b/${fallbackFile}\n${text}`;
     }
     return text;
   }
 
-  // Treat as raw pasted code snippet
   const lines = text.split('\n');
   const added = lines.map((line) => `+${line}`).join('\n');
   return [
@@ -59,47 +66,74 @@ export function normalizeToUnifiedDiff(rawInput: string, fallbackFile = 'suspect
   ].join('\n');
 }
 
-export function parseUnifiedDiff(rawInput: string, maxChars = 60_000): ParsedDiff {
+/**
+ * V2 Complete Structural Diff Parser:
+ * Separates full structural parsing from single-prompt LLM token budgets.
+ * Default safety cap is 15 MB (preventing OOM on accidental multi-hundred-MB dumps),
+ * NEVER silently chopping normal multi-file PRs at 60 KB.
+ */
+export function parseUnifiedDiff(rawInput: string, safetyMaxChars = 15_000_000): ParsedDiff {
   const normalized = normalizeToUnifiedDiff(rawInput);
   if (!normalized) {
     return {
       files: [],
+      allFiles: [],
       totalAdditions: 0,
       totalDeletions: 0,
       ignoredFiles: [],
+      binaryFiles: [],
+      emptyRenameFiles: [],
       truncated: false,
     };
   }
 
   let truncated = false;
-  const workingText = normalized.length > maxChars ? ((truncated = true), normalized.slice(0, maxChars)) : normalized;
+  let workingText = normalized;
+  if (normalized.length > safetyMaxChars) {
+    truncated = true;
+    workingText = normalized.slice(0, safetyMaxChars);
+  }
+
   const rawLines = workingText.split('\n');
 
-  const files: ParsedDiffFile[] = [];
+  const allFiles: ParsedDiffFile[] = [];
   const ignoredFiles: string[] = [];
+  const binaryFiles: string[] = [];
+  const emptyRenameFiles: string[] = [];
 
   let currentFile: ParsedDiffFile | null = null;
   let currentHunk: ParsedDiffHunk | null = null;
   let oldLine = 0;
   let newLine = 0;
+  let fileCharCount = 0;
 
   const commitCurrentFile = () => {
     if (!currentFile) return;
+    currentFile.rawCharLength = fileCharCount;
     const effectivePath = currentFile.newPath !== '/dev/null' ? currentFile.newPath : currentFile.oldPath;
-    if (shouldIgnorePath(effectivePath)) {
+    const ignoreReason = matchIgnoredPath(effectivePath);
+    if (ignoreReason) {
       currentFile.isIgnored = true;
+      currentFile.ignoreReason = ignoreReason;
       ignoredFiles.push(effectivePath);
+    } else if (currentFile.isBinary) {
+      binaryFiles.push(effectivePath);
+    } else if (currentFile.hunks.length === 0 && currentFile.status === 'renamed') {
+      emptyRenameFiles.push(effectivePath);
     }
-    files.push(currentFile);
+    allFiles.push(currentFile);
     currentFile = null;
     currentHunk = null;
+    fileCharCount = 0;
   };
 
   for (let i = 0; i < rawLines.length; i++) {
     const line = rawLines[i];
+    fileCharCount += line.length + 1;
 
     if (line.startsWith('diff --git ')) {
       commitCurrentFile();
+      fileCharCount = line.length + 1;
       const match = /^diff --git a\/(.+?) b\/(.+)$/.exec(line);
       const oldPath = match ? cleanDiffPath(match[1]) : 'unknown';
       const newPath = match ? cleanDiffPath(match[2]) : 'unknown';
@@ -255,15 +289,18 @@ export function parseUnifiedDiff(rawInput: string, maxChars = 60_000): ParsedDif
 
   commitCurrentFile();
 
-  const activeFiles = files.filter((f) => !f.isIgnored);
+  const activeFiles = allFiles.filter((f) => !f.isIgnored && !f.isBinary && f.hunks.length > 0);
   const totalAdditions = activeFiles.reduce((acc, f) => acc + f.additions, 0);
   const totalDeletions = activeFiles.reduce((acc, f) => acc + f.deletions, 0);
 
   return {
     files: activeFiles,
+    allFiles,
     totalAdditions,
     totalDeletions,
     ignoredFiles,
+    binaryFiles,
+    emptyRenameFiles,
     truncated,
   };
 }
@@ -294,32 +331,54 @@ export function formatHunkSnippet(
   return { snippet, lineStart, lineEnd };
 }
 
-export function buildCompactDiffSummary(parsed: ParsedDiff, maxChars = 10_000): string {
+export function formatParsedFileForPrompt(file: ParsedDiffFile, maxFileChars = 14_000): {
+  text: string;
+  partiallyTruncated: boolean;
+} {
+  const effectivePath = file.newPath !== '/dev/null' ? file.newPath : file.oldPath;
+  const header = `=== FILE: ${effectivePath} (${file.status}, +${file.additions} / -${file.deletions}) ===`;
+  const parts: string[] = [header];
+  let len = header.length + 1;
+  let partiallyTruncated = false;
+
+  for (const hunk of file.hunks) {
+    const linesText = hunk.lines
+      .map((l) => {
+        const prefix = l.type === 'add' ? '+' : l.type === 'del' ? '-' : ' ';
+        const num = l.newLineNumber ?? l.oldLineNumber ?? '';
+        return `${num}:${prefix}${l.content}`;
+      })
+      .join('\n');
+    const block = `${hunk.header}\n${linesText}`;
+    if (len + block.length > maxFileChars) {
+      const remaining = Math.max(0, maxFileChars - len - 80);
+      if (remaining > 200) {
+        parts.push(block.slice(0, remaining));
+      }
+      parts.push(`... [hunks in ${effectivePath} trimmed at ${maxFileChars} chars; request full file context if needed] ...`);
+      partiallyTruncated = true;
+      break;
+    }
+    parts.push(block);
+    len += block.length + 1;
+  }
+
+  return { text: parts.join('\n'), partiallyTruncated };
+}
+
+export function buildCompactDiffSummary(parsed: ParsedDiff, maxChars = 12_000): string {
   const parts: string[] = [];
   let length = 0;
 
   for (const file of parsed.files) {
     if (file.isBinary) continue;
-    const header = `=== FILE: ${file.newPath} (+${file.additions} / -${file.deletions}) ===`;
-    parts.push(header);
-    length += header.length + 1;
-
-    for (const hunk of file.hunks) {
-      const linesText = hunk.lines
-        .map((l) => {
-          const prefix = l.type === 'add' ? '+' : l.type === 'del' ? '-' : ' ';
-          const num = l.newLineNumber ?? l.oldLineNumber ?? '';
-          return `${num}:${prefix}${l.content}`;
-        })
-        .join('\n');
-      const block = `${hunk.header}\n${linesText}`;
-      if (length + block.length > maxChars) {
-        parts.push('... [diff truncated for courtroom token budget] ...');
-        return parts.join('\n');
-      }
-      parts.push(block);
-      length += block.length + 1;
+    const { text } = formatParsedFileForPrompt(file, Math.min(maxChars, 12_000));
+    if (length + text.length > maxChars) {
+      parts.push('... [diff truncated for single-prompt budget] ...');
+      return parts.join('\n');
     }
+    parts.push(text);
+    length += text.length + 1;
   }
 
   return parts.join('\n');
