@@ -1,4 +1,4 @@
-import type { Locale } from '@objection-git/core';
+import type { Locale, ReviewMode } from '@objection-git/core';
 
 export interface CliOptions {
   help: boolean;
@@ -10,6 +10,9 @@ export interface CliOptions {
   ci: boolean;
   markdown: boolean;
   failOnGuilty: boolean;
+  llm: boolean;
+  mode: ReviewMode;
+  maxCalls?: number;
   noOpen: boolean;
   port: number;
   lang: Locale;
@@ -29,6 +32,8 @@ export function parseCliArgs(argv: string[], defaultCwd = process.cwd()): CliOpt
     ci: false,
     markdown: false,
     failOnGuilty: false,
+    llm: false,
+    mode: 'deep',
     noOpen: false,
     port: 4173,
     lang: detectDefaultLocale(),
@@ -50,6 +55,14 @@ export function parseCliArgs(argv: string[], defaultCwd = process.cwd()): CliOpt
       opts.ci = true;
     } else if (arg === '--fail-on-guilty') {
       opts.failOnGuilty = true;
+    } else if (arg === '--llm') {
+      opts.llm = true;
+    } else if (arg === '--mode' && argv[i + 1]) {
+      const m = argv[++i].toLowerCase();
+      opts.mode = m === 'fast' ? 'fast' : 'deep';
+    } else if (arg === '--max-calls' && argv[i + 1]) {
+      const n = Number.parseInt(argv[++i], 10);
+      if (Number.isFinite(n) && n > 0) opts.maxCalls = n;
     } else if (arg === '--no-open') {
       opts.noOpen = true;
     } else if (arg === '--commit' && argv[i + 1]) {
@@ -75,7 +88,7 @@ export function parseCliArgs(argv: string[], defaultCwd = process.cwd()): CliOpt
 }
 
 export const CLI_HELP_TEXT = `
-⚖️  Objection.git — Put Your Spaghetti Code on Trial
+⚖️  Objection.git V2 — Intelligent Multi-Agent Code Courtroom
 
 Usage:
   npx objection-git [options]
@@ -86,6 +99,9 @@ Options:
   --range <a..b>        Put a commit range on trial (e.g. main..HEAD)
   --pr <url|ref>        Put a public GitHub PR/commit on trial (e.g. owner/repo#42)
   --ci, --terminal      Run courtroom verdict directly in terminal (no browser)
+  --llm                 Enable V2 Multi-Agent LLM review in CLI (uses LLM_API_KEY / OPENAI_API_KEY)
+  --mode <fast|deep>    Review mode when --llm is enabled (default: deep)
+  --max-calls <n>       Max LLM API calls budget for this review
   --markdown, --md      Output verdict as GitHub PR-ready Markdown
   --fail-on-guilty      Exit with status code 1 if verdict is GUILTY
   --lang <en|zh>        Courtroom language (en or zh)

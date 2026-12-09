@@ -17,16 +17,16 @@ const ANSI = {
 };
 
 export function renderTerminalCourtroom(script: TrialScript): string {
-  const { verdict, metadata, locale } = script;
+  const { verdict, metadata, locale, coverage, telemetry } = script;
   const isZh = locale === 'zh';
   const lines: string[] = [];
 
   lines.push('');
   lines.push(`${ANSI.yellow}${ANSI.bold}╔══════════════════════════════════════════════════════════════╗${ANSI.reset}`);
   lines.push(
-    `${ANSI.yellow}${ANSI.bold}║  ⚖️  OBJECTION.GIT — ${
-      isZh ? '最高代码法院 · 终端庭审速报' : 'SUPREME CODE COURT (CLI)'
-    }            ║${ANSI.reset}`,
+    `${ANSI.yellow}${ANSI.bold}║  ⚖️  OBJECTION.GIT V2 — ${
+      isZh ? '最高代码法院 · 终端庭审速报' : 'SUPREME CODE COURT (CLI)   '
+    }         ║${ANSI.reset}`,
   );
   lines.push(`${ANSI.yellow}${ANSI.bold}╚══════════════════════════════════════════════════════════════╝${ANSI.reset}`);
   lines.push(
@@ -39,13 +39,49 @@ export function renderTerminalCourtroom(script: TrialScript): string {
       isZh ? '作者' : 'Author'
     }:${ANSI.reset} @${metadata.author}`,
   );
+
+  if (coverage) {
+    const covColor =
+      coverage.completionStatus === 'complete'
+        ? ANSI.green
+        : coverage.completionStatus === 'partial'
+          ? ANSI.yellow
+          : ANSI.red;
+    const covBadge =
+      coverage.completionStatus === 'complete'
+        ? isZh
+          ? '✓ 完整覆盖'
+          : '✓ COMPLETE'
+        : coverage.completionStatus === 'partial'
+          ? isZh
+            ? '⚠ 部分审查'
+            : '⚠ PARTIAL'
+          : isZh
+            ? '⚠ 降级离线'
+            : '⚠ DEGRADED';
+    lines.push(
+      `  ${ANSI.cyan}${isZh ? '审查覆盖' : 'Coverage'}:${ANSI.reset} ${covColor}${ANSI.bold}${covBadge}${ANSI.reset} ${ANSI.dim}${coverage.completionNote}${ANSI.reset}`,
+    );
+  }
+
+  if (telemetry) {
+    lines.push(
+      `  ${ANSI.cyan}${isZh ? '模型消耗' : 'Telemetry'}:${ANSI.reset} mode=${telemetry.reviewMode} · calls=${telemetry.apiCallsCount} (fail=${telemetry.failedCallsCount}) · tokens=${telemetry.totalTokens} · ${(telemetry.totalDurationMs / 1000).toFixed(1)}s`,
+    );
+  }
   lines.push('');
 
   // Charges
-  lines.push(`${ANSI.bold}${ANSI.red}▶ ${isZh ? '法医起诉罪名' : 'FORENSIC CHARGES'} (${verdict.charges.length})${ANSI.reset}`);
+  lines.push(
+    `${ANSI.bold}${ANSI.red}▶ ${isZh ? '成立缺陷指控' : 'CONFIRMED CHARGES'} (${verdict.charges.length})${ANSI.reset}${
+      typeof verdict.rejectedFindingsCount === 'number' && verdict.rejectedFindingsCount > 0
+        ? ` ${ANSI.dim}(${isZh ? `已驳回误报 ${verdict.rejectedFindingsCount} 项` : `${verdict.rejectedFindingsCount} false positive(s) dismissed`})${ANSI.reset}`
+        : ''
+    }`,
+  );
   if (verdict.charges.length === 0) {
     lines.push(
-      `  ${ANSI.green}✓ ${isZh ? '零违章记录！检察官无话可说。' : 'Zero violations detected! The prosecutor is speechless.'}${ANSI.reset}`,
+      `  ${ANSI.green}✓ ${isZh ? '零成立缺陷指控！代码通过法庭检验。' : 'Zero confirmed defects! Code withstood courtroom scrutiny.'}${ANSI.reset}`,
     );
   } else {
     for (const c of verdict.charges) {
@@ -53,6 +89,15 @@ export function renderTerminalCourtroom(script: TrialScript): string {
       lines.push(
         `  ${sevColor}[${c.severity.toUpperCase().padEnd(8)}]${ANSI.reset} ${ANSI.bold}${c.title}${ANSI.reset} ${ANSI.dim}@ ${c.fileRef}${ANSI.reset}`,
       );
+    }
+  }
+
+  const uncertainItems = (script.evidence ?? []).filter((e) => e.verificationStatus === 'uncertain');
+  if (uncertainItems.length > 0) {
+    lines.push('');
+    lines.push(`${ANSI.bold}${ANSI.yellow}▶ ${isZh ? '证据待补充疑点' : 'UNCERTAIN / NEEDS CONTEXT'} (${uncertainItems.length})${ANSI.reset}`);
+    for (const u of uncertainItems) {
+      lines.push(`  ${ANSI.yellow}[UNCERTAIN]${ANSI.reset} ${u.title} ${ANSI.dim}@ ${u.filePath}:${u.lineStart}${ANSI.reset}`);
     }
   }
   lines.push('');

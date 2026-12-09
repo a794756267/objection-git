@@ -1,0 +1,111 @@
+{
+  "timestamp": "2026-12-09T08:34:42.025Z",
+  "pr4": {
+    "totalFilesInPr": 21,
+    "parsedFiles": 21,
+    "additions": 626,
+    "deletions": 149,
+    "deepChunks": [
+      {
+        "chunkId": "chunk-1",
+        "groupLabel": "pkg:core",
+        "files": [
+          "packages/core/src/offlineEngine.ts",
+          "packages/web/src/i18n/translations.ts",
+          "packages/cli/src/args.ts"
+        ],
+        "totalChars": 21978
+      },
+      {
+        "chunkId": "chunk-2",
+        "groupLabel": "pkg:core",
+        "files": [
+          "packages/core/src/agentEngine.ts",
+          "packages/web/src/components/VerdictPoster.tsx",
+          "packages/cli/src/terminalCourt.ts"
+        ],
+        "totalChars": 21894
+      },
+      {
+        "chunkId": "chunk-3",
+        "groupLabel": "pkg:core",
+        "files": [
+          "packages/core/src/forensicRules.ts",
+          "packages/core/src/formatters.ts",
+          "packages/core/src/types.ts",
+          "packages/cli/tests/cli.test.ts"
+        ],
+        "totalChars": 21499
+      },
+      {
+        "chunkId": "chunk-4",
+        "groupLabel": "pkg:core",
+        "files": [
+          "packages/core/src/forensicRules.ts",
+          "packages/core/src/presetCases.ts"
+        ],
+        "totalChars": 21724
+      },
+      {
+        "chunkId": "chunk-5",
+        "groupLabel": "pkg:web",
+        "files": [
+          "packages/web/src/components/AgentPipelineBar.tsx",
+          "packages/web/src/index.css",
+          "packages/web/src/pixel/StageCanvas.tsx",
+          "packages/web/src/App.tsx",
+          "packages/web/src/components/CaseLauncher.tsx",
+          "packages/web/src/components/EvidenceDrawer.tsx",
+          "packages/web/src/components/ModelSettingsModal.tsx",
+          "packages/web/src/components/TrialHUD.tsx",
+          "packages/web/index.html",
+          "packages/core/tests/forensicAndOffline.test.ts"
+        ],
+        "totalChars": 17418
+      }
+    ],
+    "deepFullyPlannedCount": 21,
+    "deepPartiallyPlannedCount": 0,
+    "deepSkippedCount": 0,
+    "fastPlannedCount": 6,
+    "fastSkippedCount": 14,
+    "rawStaticHits": 19,
+    "suppressedStaticNoise": 16,
+    "remainingStaticHints": [
+      {
+        "ruleId": "eval-exec",
+        "filePath": "packages/core/tests/forensicAndOffline.test.ts",
+        "line": 98,
+        "severity": "critical"
+      },
+      {
+        "ruleId": "ts-suppression",
+        "filePath": "packages/core/src/offlineEngine.ts",
+        "line": 154,
+        "severity": "major"
+      },
+      {
+        "ruleId": "giant-diff-dump",
+        "filePath": "packages/core/src/forensicRules.ts",
+        "line": 1,
+        "severity": "major"
+      }
+    ]
+  },
+  "largeMultiPagePr": {
+    "target": "honojs/hono#5708",
+    "baseSha": "2b188b91c732fd347cb05708d7f0002cf316c80f",
+    "headSha": "d2040891f9a9ece8ea61b7a6551fb112b9b54da0",
+    "totalFilesInPr": 149,
+    "fetchedFilesCount": 149,
+    "parsedReviewableFiles": 146,
+    "preSkippedFiles": [],
+    "ignoredFiles": [
+      "build/declaration-emit.test.ts",
+      "build/jsx-types.test.ts",
+      "pnpm-lock.yaml"
+    ],
+    "deep10ChunksCovered": 86,
+    "deep10ChunksBudgetSkippedCount": 60
+  }
+}

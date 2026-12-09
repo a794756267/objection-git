@@ -117,7 +117,8 @@ describe('agentEngine', () => {
     expect(calledModels).toEqual(['claude-prosecutor', 'deepseek-defense', 'gemini-judge']);
     expect(script.engineMode).toBe('multi_agent_llm');
     expect(script.verdict.verdict).toBe('GUILTY');
-    expect(script.verdict.integrityScore).toBe(28);
+    // V2 deterministic canonical score: 1 confirmed critical charge => 100 - 26 = 74 (GUILTY due to confirmed critical)
+    expect(script.verdict.integrityScore).toBe(74);
     expect(script.agentTrace.every((s) => s.status === 'done')).toBe(true);
   });
 
