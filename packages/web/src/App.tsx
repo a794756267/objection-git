@@ -59,8 +59,11 @@ const DEFAULT_AGENT_CONFIG: MultiAgentConfig = {
 function loadInitialLocale(): Locale {
   if (typeof window === 'undefined') return 'en';
   const saved = window.localStorage.getItem(STORAGE_KEY_LOCALE);
-  if (saved === 'en' || saved === 'zh') return saved;
-  return navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  if (saved === 'en' || saved === 'zh' || saved === 'ja') return saved;
+  const nav = navigator.language.toLowerCase();
+  if (nav.startsWith('zh')) return 'zh';
+  if (nav.startsWith('ja')) return 'ja';
+  return 'en';
 }
 
 function loadInitialAgentConfig(): MultiAgentConfig {
@@ -95,6 +98,12 @@ function createCliHttpContextProvider(): ContextProvider {
 
 export function App() {
   const [locale, setLocale] = useState<Locale>(loadInitialLocale);
+
+  // Keep <html lang> in step with the UI locale so :lang(ja) picks the JP font
+  // stack and screen readers announce the right language.
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
   const [view, setView] = useState<AppView>('lobby');
   const [agentConfig, setAgentConfig] = useState<MultiAgentConfig>(loadInitialAgentConfig);
   const [modelModalOpen, setModelModalOpen] = useState(false);
@@ -178,8 +187,9 @@ export function App() {
     };
   }, []);
 
+  // Persist locale (cycles en → zh → ja → en, matching the button label)
   const toggleLocale = () => {
-    const next: Locale = locale === 'en' ? 'zh' : 'en';
+    const next: Locale = locale === 'en' ? 'zh' : locale === 'zh' ? 'ja' : 'en';
     setLocale(next);
     window.localStorage.setItem(STORAGE_KEY_LOCALE, next);
     if (baseScript && baseScript.engineMode === 'preset') {
@@ -275,10 +285,16 @@ export function App() {
     setLiveTrace([
       {
         stage: 'clerk',
-        roleLabel: locale === 'zh' ? 'GitHub 全量取证书记员' : 'GitHub Evidence Clerk',
+        roleLabel:
+          locale === 'zh' ? 'GitHub 全量取证书记员' : locale === 'ja' ? 'GitHub 全量取証書記官' : 'GitHub Evidence Clerk',
         modelLabel: 'GitHub Paginated REST API',
         status: 'running',
-        summary: locale === 'zh' ? `正在分页拉取 ${url} 的完整代码 Diff...` : `Fetching paginated diff from ${url}...`,
+        summary:
+          locale === 'zh'
+            ? `正在分页拉取 ${url} 的完整代码 Diff...`
+            : locale === 'ja'
+              ? `${url} のコード diff 全体をページ単位で取得中...`
+              : `Fetching paginated diff from ${url}...`,
       },
     ]);
     try {
@@ -584,7 +600,7 @@ export function App() {
                 className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/50 bg-slate-900 px-2.5 py-1.5 font-mono text-xs font-bold text-amber-300 hover:bg-slate-800"
               >
                 <Globe className="h-3.5 w-3.5" />
-                {locale === 'en' ? '中文' : 'EN'}
+                {locale === 'en' ? '中文' : locale === 'zh' ? '日本語' : 'EN'}
               </button>
             </div>
           </div>
@@ -647,7 +663,11 @@ export function App() {
                   </span>
                 </div>
                 <span className="font-mono text-amber-300">
-                  {locale === 'zh' ? `清白值 ${displayedStageScore}%` : `Integrity ${displayedStageScore}%`}
+                  {locale === 'zh'
+                    ? `清白值 ${displayedStageScore}%`
+                    : locale === 'ja'
+                      ? `潔白値 ${displayedStageScore}%`
+                      : `Integrity ${displayedStageScore}%`}
                 </span>
               </div>
             )}

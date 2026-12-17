@@ -151,7 +151,7 @@ export const ModelSettingsModal: React.FC<ModelSettingsModalProps> = ({
           </div>
           <button
             type="button"
-            aria-label={isZh ? '关闭配置窗口' : 'Close settings modal'}
+            aria-label={locale === 'zh' ? '关闭配置窗口' : locale === 'ja' ? '設定ウィンドウを閉じる' : 'Close settings modal'}
             onClick={onClose}
             className="rounded-lg border border-slate-700 p-1.5 text-slate-300 hover:border-amber-400"
           >
@@ -182,7 +182,7 @@ export const ModelSettingsModal: React.FC<ModelSettingsModalProps> = ({
               <div className="rounded-xl border border-sky-500/40 bg-sky-950/20 p-4 space-y-3">
                 <div className="flex items-center gap-2 text-xs font-black text-sky-300">
                   <Layers className="h-4 w-4" />
-                  {isZh ? 'V2 审查深度与预算控制' : 'V2 Review Depth & Budget Guard'}
+                  {isZh ? 'V2 审查深度与预算控制' : locale === 'ja' ? 'V2 審査の深さと予算の制御' : 'V2 Review Depth & Budget Guard'}
                 </div>
 
                 <div className="grid gap-2.5 sm:grid-cols-2">
@@ -203,12 +203,14 @@ export const ModelSettingsModal: React.FC<ModelSettingsModalProps> = ({
                   >
                     <div className="flex items-center gap-1.5 text-xs font-extrabold text-amber-300">
                       <Gauge className="h-3.5 w-3.5" />
-                      {isZh ? '快速审查 (Fast Mode)' : 'Fast Review'}
+                      {isZh ? '快速审查 (Fast Mode)' : locale === 'ja' ? '高速審査 (Fast Mode)' : 'Fast Review'}
                     </div>
                     <p className="mt-1 text-[11px] text-slate-400">
                       {isZh
                         ? '面向小型 PR 与低延迟体验：高风险分块优先，最少 API 调用与等待时间。'
-                        : 'Low latency & cost for small PRs: prioritizes top-risk chunks with minimal calls.'}
+                        : locale === 'ja'
+                          ? '小さな PR 向けの低遅延・低コスト：リスクの高いチャンクを優先し、API 呼び出しと待ち時間を最小化します。'
+                          : 'Low latency & cost for small PRs: prioritizes top-risk chunks with minimal calls.'}
                     </p>
                   </button>
 
@@ -229,12 +231,14 @@ export const ModelSettingsModal: React.FC<ModelSettingsModalProps> = ({
                   >
                     <div className="flex items-center gap-1.5 text-xs font-extrabold text-emerald-300">
                       <Layers className="h-3.5 w-3.5" />
-                      {isZh ? '深度审查 (Deep Mode · 推荐)' : 'Deep Review (Recommended)'}
+                      {isZh ? '深度审查 (Deep Mode · 推荐)' : locale === 'ja' ? '深度審査 (Deep Mode · 推奨)' : 'Deep Review (Recommended)'}
                     </div>
                     <p className="mt-1 text-[11px] text-slate-400">
                       {isZh
                         ? '面向真实工程 PR：全量分块覆盖、按需读取源码上下文、辩方证据核验与法官裁决。'
-                        : 'Full multi-chunk diff coverage, on-demand repo context lookup, and Defense verification.'}
+                        : locale === 'ja'
+                          ? '実際の開発 PR 向け：全チャンクの diff をカバーし、必要に応じてリポジトリの文脈を読み、弁護側の証拠検証と裁判官の裁決まで行います。'
+                          : 'Full multi-chunk diff coverage, on-demand repo context lookup, and Defense verification.'}
                     </p>
                   </button>
                 </div>
@@ -242,7 +246,7 @@ export const ModelSettingsModal: React.FC<ModelSettingsModalProps> = ({
                 <div className="grid gap-3 sm:grid-cols-2 pt-1">
                   <label className="block space-y-1">
                     <span className="text-[11px] font-bold text-slate-400">
-                      {isZh ? '单次审查最大 API 调用上限' : 'Max API Calls per Review'}
+                      {isZh ? '单次审查最大 API 调用上限' : locale === 'ja' ? '1 回の審査あたりの最大 API 呼び出し数' : 'Max API Calls per Review'}
                     </span>
                     <input
                       type="number"
@@ -261,7 +265,7 @@ export const ModelSettingsModal: React.FC<ModelSettingsModalProps> = ({
 
                   <label className="block space-y-1">
                     <span className="text-[11px] font-bold text-slate-400">
-                      {isZh ? '最大并发请求数 (1–3)' : 'Max Concurrent Requests (1–3)'}
+                      {isZh ? '最大并发请求数 (1–3)' : locale === 'ja' ? '最大同時リクエスト数 (1〜3)' : 'Max Concurrent Requests (1–3)'}
                     </span>
                     <input
                       type="number"
@@ -281,7 +285,13 @@ export const ModelSettingsModal: React.FC<ModelSettingsModalProps> = ({
               </div>
 
               <RoleFields
-                title={isZh ? '默认法庭模型（所有角色共享）' : 'Default Courtroom Model'}
+                title={
+                  isZh
+                    ? '默认法庭模型（所有角色共享）'
+                    : locale === 'ja'
+                      ? 'デフォルトの法廷モデル (全役割で共有)'
+                      : 'Default Courtroom Model'
+                }
                 value={draft.defaultModel}
                 locale={locale}
                 onChange={(defaultModel) => setDraft({ ...draft, defaultModel })}

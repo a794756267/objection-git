@@ -490,7 +490,9 @@ function buildCourtroomBeatsV2(params: {
     text:
       locale === 'zh'
         ? `肃静！最高代码法院 V2 合议庭现开庭审理 [${caseNumber}]：《${metadata.title}》（共 ${metadata.filesChanged} 个文件，+${metadata.additions} / -${metadata.deletions} 行）。`
-        : `Order! Supreme Code Court V2 is in session for [${caseNumber}]: "${metadata.title}" (${metadata.filesChanged} files, +${metadata.additions} / -${metadata.deletions}).`,
+        : locale === 'ja'
+          ? `粛静！最高コード裁判所 V2 合議法廷、ただいま開廷します。事件番号 [${caseNumber}]「${metadata.title}」（全 ${metadata.filesChanged} ファイル、+${metadata.additions} / -${metadata.deletions} 行）。`
+          : `Order! Supreme Code Court V2 is in session for [${caseNumber}]: "${metadata.title}" (${metadata.filesChanged} files, +${metadata.additions} / -${metadata.deletions}).`,
   });
 
   push({
@@ -502,7 +504,9 @@ function buildCourtroomBeatsV2(params: {
       witnessExcuse ||
       (locale === 'zh'
         ? `法官大人，这次提交 "${metadata.commitMessage}" 所有构建和测试都通过了，请明察！`
-        : `Your Honor, "${metadata.commitMessage}" compiled cleanly and passed local checks!`),
+        : locale === 'ja'
+          ? `裁判長、今回のコミット「${metadata.commitMessage}」はビルドもテストもすべて通っています。どうかご明察を！`
+          : `Your Honor, "${metadata.commitMessage}" compiled cleanly and passed local checks!`),
   });
 
   if (activeEvidence.length === 0) {
@@ -518,7 +522,11 @@ function buildCourtroomBeatsV2(params: {
           ? rejectedCount > 0
             ? `哼……检方原本提出了 ${rejectedCount} 项疑点，但在完整代码上下文核验面前均未构成实质缺陷……`
             : '法医书记员与检方已逐块核查全部变更代码……居然没有抓到任何确凿的逻辑漏洞或安全隐患？！'
-          : rejectedCount > 0
+          : locale === 'ja'
+            ? rejectedCount > 0
+              ? `ふん……検察は当初 ${rejectedCount} 件の疑いを提起しましたが、完全なコード文脈での検証を前に、いずれも実質的な欠陥には至りませんでした……`
+              : '法医書記官と検察はすべての変更 hunk を一件ずつ精査しました……それなのに、確たる論理バグもセキュリティ欠陥も一件も挙がらないとは？！'
+            : rejectedCount > 0
             ? `Hmph... Prosecution raised ${rejectedCount} initial suspicion(s), yet full code context verification cleared every single one...`
             : 'Forensics and Prosecution audited every changed hunk... and found zero concrete bugs or security flaws?!',
     });
@@ -535,7 +543,9 @@ function buildCourtroomBeatsV2(params: {
       text:
         locale === 'zh'
           ? '异议！没有事实依据的臆测在 V2 法庭上绝不成立！我方当事人的代码经受住了全量证据链检验！'
-          : 'OBJECTION! Speculation without code proof has no standing in this court! My client’s diff withstood full forensic verification!',
+          : locale === 'ja'
+            ? '異議あり！根拠なき憶測はこの V2 法廷では一切認められません！被告のコードは全量の証拠連鎖による検証に耐え抜きました！'
+            : 'OBJECTION! Speculation without code proof has no standing in this court! My client’s diff withstood full forensic verification!',
     });
   } else {
     push({
@@ -547,7 +557,9 @@ function buildCourtroomBeatsV2(params: {
       text:
         locale === 'zh'
           ? `检方已完成全量分块取证！经去重与交叉质证，现就 ${activeEvidence.length} 项具有真实代码证据的问题提起公诉${rejectedCount > 0 ? `（另有 ${rejectedCount} 项无根据疑点已当庭撤回）` : ''}！`
-          : `Prosecution completed full chunked forensics! Presenting ${activeEvidence.length} evidence-backed finding(s)${rejectedCount > 0 ? ` (${rejectedCount} false alarm(s) dismissed)` : ''}!`,
+          : locale === 'ja'
+            ? `検察は全量のチャンク取証を完了しました！重複排除と交叉尋問を経て、実際のコード証拠を伴う ${activeEvidence.length} 件の問題を公訴します${rejectedCount > 0 ? `（ほかに根拠のない疑い ${rejectedCount} 件は当廷で撤回済み）` : ''}！`
+            : `Prosecution completed full chunked forensics! Presenting ${activeEvidence.length} evidence-backed finding(s)${rejectedCount > 0 ? ` (${rejectedCount} false alarm(s) dismissed)` : ''}!`,
     });
 
     const showcased = activeEvidence.slice(0, 6);
@@ -589,21 +601,31 @@ function buildCourtroomBeatsV2(params: {
           prompt:
             locale === 'zh'
               ? `主审法官复核 [${item.id}]「${item.title}」（${item.filePath}:${item.lineStart}）：是否维持该指控？`
-              : `Presiding Judge review for [${item.id}] "${item.title}" (${item.filePath}:${item.lineStart}):`,
+              : locale === 'ja'
+                ? `主審裁判官による再確認 [${item.id}]「${item.title}」（${item.filePath}:${item.lineStart}）：この告発を維持しますか？`
+                : `Presiding Judge review for [${item.id}] "${item.title}" (${item.filePath}:${item.lineStart}):`,
           sustainLabel:
-            locale === 'zh' ? '维持指控 (Confirmed)' : 'Confirm Finding',
+            locale === 'zh' ? '维持指控 (Confirmed)' : locale === 'ja' ? '告発を維持 (Confirmed)' : 'Confirm Finding',
           overruleLabel:
-            locale === 'zh' ? '驳回误报 (Reject FP)' : 'Dismiss as False Positive',
+            locale === 'zh'
+              ? '驳回误报 (Reject FP)'
+              : locale === 'ja'
+                ? '誤検知として棄却 (Reject FP)'
+                : 'Dismiss as False Positive',
           sustainDelta: 0,
           overruleDelta: 0,
           sustainReply:
             locale === 'zh'
               ? `已锁定 [${item.id}] 为成立缺陷，计入最终判决清单。`
-              : `[${item.id}] locked as Confirmed defect in the final verdict.`,
+              : locale === 'ja'
+                ? `[${item.id}] を確定した欠陥として登録し、最終判決リストに計上しました。`
+                : `[${item.id}] locked as Confirmed defect in the final verdict.`,
           overruleReply:
             locale === 'zh'
               ? `已将 [${item.id}] 标记为驳回（误报），扣分已实时返还。`
-              : `[${item.id}] dismissed as False Positive; integrity score restored.`,
+              : locale === 'ja'
+                ? `[${item.id}] を棄却（誤検知）として処理し、減点をリアルタイムで返還しました。`
+                : `[${item.id}] dismissed as False Positive; integrity score restored.`,
         },
       });
     });
@@ -655,7 +677,9 @@ export async function runReviewEngineV2(
 
   const metadata: CaseMetadata = {
     id: `case-${Date.now()}`,
-    title: input.title?.trim() || (locale === 'zh' ? '代码审查公诉案' : 'Code Review Indictment'),
+    title:
+      input.title?.trim() ||
+      (locale === 'zh' ? '代码审查公诉案' : locale === 'ja' ? 'コードレビュー公訴事件' : 'Code Review Indictment'),
     source: input.source,
     repoName: input.repoName?.trim() || 'local/repository',
     refLabel: input.refLabel?.trim() || 'HEAD',
@@ -674,7 +698,7 @@ export async function runReviewEngineV2(
     `${metadata.repoName}:${metadata.refLabel}:${metadata.headSha ?? metadata.commitMessage}`,
   );
   const names = getRoleNames(locale);
-  const langName = locale === 'zh' ? 'Simplified Chinese (简体中文)' : 'English';
+  const langName = locale === 'zh' ? 'Simplified Chinese (简体中文)' : locale === 'ja' ? 'Japanese (日本語)' : 'English';
 
   const maxApiCalls = config.maxApiCalls ?? (reviewMode === 'fast' ? 4 : 12);
   const maxConcurrency = Math.max(1, Math.min(3, config.maxConcurrency ?? 3));
@@ -733,13 +757,20 @@ export async function runReviewEngineV2(
   const trace: AgentTraceEntry[] = [
     {
       stage: 'clerk',
-      roleLabel: locale === 'zh' ? '法医书记员 (全量取证)' : 'Forensic Clerk (Full Intake)',
+      roleLabel:
+        locale === 'zh'
+          ? '法医书记员 (全量取证)'
+          : locale === 'ja'
+            ? '法医書記官 (全量取証)'
+            : 'Forensic Clerk (Full Intake)',
       modelLabel: `Deterministic Parser + ${plan.chunks.length} Chunk(s)`,
       status: 'done',
       summary:
         locale === 'zh'
           ? `解析 ${parsed.files.length}/${totalKnownFiles} 个可审文件，规划 ${plan.chunks.length} 个审查分块，过滤静态噪音 ${rawStatic.length - activeStaticHints.length} 条`
-          : `Parsed ${parsed.files.length}/${totalKnownFiles} reviewable files into ${plan.chunks.length} chunk(s); suppressed ${rawStatic.length - activeStaticHints.length} static noise hit(s)`,
+          : locale === 'ja'
+            ? `審査対象 ${parsed.files.length}/${totalKnownFiles} ファイルを解析し、${plan.chunks.length} 個の審査チャンクに分割、静的なノイズ ${rawStatic.length - activeStaticHints.length} 件を除外`
+            : `Parsed ${parsed.files.length}/${totalKnownFiles} reviewable files into ${plan.chunks.length} chunk(s); suppressed ${rawStatic.length - activeStaticHints.length} static noise hit(s)`,
       durationMs: Math.max(1, Date.now() - clerkStart),
       filesProcessed: parsed.files.length,
       filesTotal: totalKnownFiles,
@@ -749,7 +780,12 @@ export async function runReviewEngineV2(
       roleLabel: names.prosecutor,
       modelLabel: `${pModel.provider}:${pModel.model}`,
       status: 'pending',
-      summary: locale === 'zh' ? '等待并发分块审查...' : 'Queued for chunked defect analysis...',
+      summary:
+        locale === 'zh'
+          ? '等待并发分块审查...'
+          : locale === 'ja'
+            ? 'チャンク並列審査の開始待ち...'
+            : 'Queued for chunked defect analysis...',
       filesProcessed: 0,
       filesTotal: plan.fullyPlannedFiles.length + plan.partiallyPlannedFiles.length,
     },
@@ -758,14 +794,24 @@ export async function runReviewEngineV2(
       roleLabel: names.defense,
       modelLabel: `${dModel.provider}:${dModel.model}`,
       status: 'pending',
-      summary: locale === 'zh' ? '等待交叉核验证据...' : 'Waiting to verify candidate findings...',
+      summary:
+        locale === 'zh'
+          ? '等待交叉核验证据...'
+          : locale === 'ja'
+            ? '証拠の交叉検証待ち...'
+            : 'Waiting to verify candidate findings...',
     },
     {
       stage: 'judge',
       roleLabel: names.judge,
       modelLabel: `${jModel.provider}:${jModel.model}`,
       status: 'pending',
-      summary: locale === 'zh' ? '等待合议与确定性宣判...' : 'Waiting for final adjudication...',
+      summary:
+        locale === 'zh'
+          ? '等待合议与确定性宣判...'
+          : locale === 'ja'
+            ? '合議と確定判決の待機中...'
+            : 'Waiting for final adjudication...',
     },
   ];
 
@@ -862,7 +908,12 @@ export async function runReviewEngineV2(
       locale,
     });
     trace[1].status = 'done';
-    trace[1].summary = locale === 'zh' ? '无可审文本变更分块' : 'No textual diff chunks to review';
+    trace[1].summary =
+      locale === 'zh'
+        ? '无可审文本变更分块'
+        : locale === 'ja'
+          ? '審査対象となるテキスト変更のチャンクがありません'
+          : 'No textual diff chunks to review';
     trace[2].status = 'done';
     trace[3].status = 'done';
     trace[3].summary = `${verdictSummary.verdict} (${verdictSummary.integrityScore}/100 · ${verdictSummary.grade})`;
@@ -902,7 +953,9 @@ export async function runReviewEngineV2(
   trace[1].summary =
     locale === 'zh'
       ? `正在并发审查 ${plan.chunks.length} 个代码分块 (并发上限 ${maxConcurrency})...`
-      : `Auditing ${plan.chunks.length} diff chunk(s) (concurrency <= ${maxConcurrency})...`;
+      : locale === 'ja'
+        ? `${plan.chunks.length} 個のコードチャンクを並列審査中（同時実行上限 ${maxConcurrency}）...`
+        : `Auditing ${plan.chunks.length} diff chunk(s) (concurrency <= ${maxConcurrency})...`;
   emitProgress();
 
   // Track multi-part files so a file is marked fully reviewed only if all its hunk parts succeeded
@@ -1139,7 +1192,9 @@ export async function runReviewEngineV2(
     trace[1].summary =
       locale === 'zh'
         ? `LLM 调用失败，已安全降级至本地法医规则引擎 (${lastChunkError.slice(0, 80)})`
-        : `LLM failed; safely degraded to local static forensics (${lastChunkError.slice(0, 80)})`;
+        : locale === 'ja'
+          ? `LLM 呼び出しに失敗したため、ローカル静的法医ルールエンジンへ安全にフォールバックしました (${lastChunkError.slice(0, 80)})`
+          : `LLM failed; safely degraded to local static forensics (${lastChunkError.slice(0, 80)})`;
     trace[2].status = 'fallback';
     trace[3].status = 'done';
     trace[3].summary = `${verdictSummary.verdict} (${verdictSummary.integrityScore}/100 · ${verdictSummary.grade})`;
@@ -1190,7 +1245,9 @@ export async function runReviewEngineV2(
   trace[1].summary =
     locale === 'zh'
       ? `完成 ${chunkSuccessCount}/${plan.chunks.length} 个分块 (${coverage.llmReviewedFilesCount}/${coverage.reviewableFilesCount} 个可审文件)，提取 ${dedupedCandidates.length} 项候选缺陷`
-      : `Audited ${chunkSuccessCount}/${plan.chunks.length} chunk(s) (${coverage.llmReviewedFilesCount}/${coverage.reviewableFilesCount} reviewable files), found ${dedupedCandidates.length} candidate finding(s)`;
+      : locale === 'ja'
+        ? `${chunkSuccessCount}/${plan.chunks.length} チャンクを審査完了（審査対象 ${coverage.llmReviewedFilesCount}/${coverage.reviewableFilesCount} ファイル）、候補欠陥 ${dedupedCandidates.length} 件を抽出`
+        : `Audited ${chunkSuccessCount}/${plan.chunks.length} chunk(s) (${coverage.llmReviewedFilesCount}/${coverage.reviewableFilesCount} reviewable files), found ${dedupedCandidates.length} candidate finding(s)`;
   emitProgress();
 
   // Fast exit when Prosecutor found 0 candidate bugs across all chunks!
@@ -1211,7 +1268,9 @@ export async function runReviewEngineV2(
     trace[2].summary =
       locale === 'zh'
         ? '检方未提出缺陷指控，无需额外反驳'
-        : 'Zero candidate defects filed; clean diff confirmed';
+        : locale === 'ja'
+          ? '検察は欠陥の告発を行いませんでした。追加の反論は不要です'
+          : 'Zero candidate defects filed; clean diff confirmed';
     trace[3].status = 'done';
     trace[3].durationMs = 1;
     trace[3].summary = `${verdictSummary.verdict} (${verdictSummary.integrityScore}/100 · ${verdictSummary.grade})`;
@@ -1252,7 +1311,9 @@ export async function runReviewEngineV2(
   trace[2].summary =
     locale === 'zh'
       ? `正在针对 ${dedupedCandidates.length} 项候选指控核对源码上下文与触发条件...`
-      : `Cross-examining ${dedupedCandidates.length} candidate finding(s) against source context...`;
+      : locale === 'ja'
+        ? `候補告発 ${dedupedCandidates.length} 件について、ソースの文脈と発火条件を照合中...`
+        : `Cross-examining ${dedupedCandidates.length} candidate finding(s) against source context...`;
   emitProgress();
 
   const verificationDossiers: string[] = [];
@@ -1409,7 +1470,9 @@ export async function runReviewEngineV2(
         cand.defenseExcuse =
           locale === 'zh'
             ? '辩方未能提出有效反证，请法庭依法裁量。'
-            : 'Defense could not refute the code exhibit; submitted to the bench.';
+            : locale === 'ja'
+              ? '弁護側は有効な反証を提出できませんでした。法廷のご裁量を仰ぎます。'
+              : 'Defense could not refute the code exhibit; submitted to the bench.';
       }
     }
 
@@ -1422,7 +1485,9 @@ export async function runReviewEngineV2(
     trace[2].summary =
       locale === 'zh'
         ? `核验完毕：确认 ${cCount} 项真实缺陷，驳回 ${rCount} 项误报，存疑 ${uCount} 项`
-        : `Verified: ${cCount} confirmed, ${rCount} rejected as FP, ${uCount} uncertain`;
+        : locale === 'ja'
+          ? `検証完了：真の欠陥 ${cCount} 件を確定、誤検知 ${rCount} 件を棄却、存疑 ${uCount} 件`
+          : `Verified: ${cCount} confirmed, ${rCount} rejected as FP, ${uCount} uncertain`;
   } else {
     // Graceful degradation if Defense call failed: keep high-confidence prosecutor candidates
     for (const cand of dedupedCandidates) {
@@ -1430,14 +1495,18 @@ export async function runReviewEngineV2(
       cand.defenseExcuse =
         locale === 'zh'
           ? '辩方质证超时，保留检方原始代码取证记录。'
-          : 'Defense verification unavailable; retaining grounded prosecutor exhibit.';
+          : locale === 'ja'
+            ? '弁護側の質証がタイムアウトしたため、検察の原本取証記録を保持します。'
+            : 'Defense verification unavailable; retaining grounded prosecutor exhibit.';
     }
     trace[2].status = 'fallback';
     trace[2].durationMs = Date.now() - defenseStart;
     trace[2].summary =
       locale === 'zh'
         ? '辩方调用异常，已依据确定性代码定位与置信度保留候选证物'
-        : 'Defense call degraded; retained deterministically grounded exhibits';
+        : locale === 'ja'
+          ? '弁護側の呼び出しに異常があったため、確定的なコード位置と信頼度に基づいて候補証拠を保持しました'
+          : 'Defense call degraded; retained deterministically grounded exhibits';
   }
   emitProgress();
 
@@ -1446,7 +1515,11 @@ export async function runReviewEngineV2(
   telemetry.currentStage = 'judge';
   trace[3].status = 'running';
   trace[3].summary =
-    locale === 'zh' ? '大法官正在合议质证记录并执行确定性量刑...' : 'Judge deliberating verified record...';
+    locale === 'zh'
+      ? '大法官正在合议质证记录并执行确定性量刑...'
+      : locale === 'ja'
+        ? '裁判長が質証記録を合議し、確定量刑を執行しています...'
+        : 'Judge deliberating verified record...';
   emitProgress();
 
   let judgeClosingOverride: string | undefined;
@@ -1622,7 +1695,8 @@ export async function reReviewSingleFinding(params: {
   });
 
   const modelCfg = resolveRoleModel(config, 'defense');
-  const langName = script.locale === 'zh' ? 'Simplified Chinese (简体中文)' : 'English';
+  const langName =
+    script.locale === 'zh' ? 'Simplified Chinese (简体中文)' : script.locale === 'ja' ? 'Japanese (日本語)' : 'English';
 
   const { text, metric } = await callLLMWithTelemetry({
     stage: `re-review:${findingId}`,

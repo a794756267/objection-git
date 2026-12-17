@@ -1,4 +1,4 @@
-export type Locale = 'en' | 'zh';
+export type Locale = 'en' | 'zh' | 'ja';
 
 export type SpeakerRole = 'judge' | 'prosecutor' | 'defense' | 'witness' | 'narrator';
 

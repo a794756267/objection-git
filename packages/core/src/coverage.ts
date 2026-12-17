@@ -123,19 +123,27 @@ export function buildReviewCoverage(params: BuildCoverageParams): ReviewCoverage
     completionNote =
       locale === 'zh'
         ? `LLM 调用异常降级为本地静态分析（静态覆盖 ${staticAnalyzedFiles.length}/${reviewableFilesCount} 个可审文件）：${degradedFromLlmError}`
-        : `Degraded to offline static analysis due to LLM error (${staticAnalyzedFiles.length}/${reviewableFilesCount} reviewable files scanned): ${degradedFromLlmError}`;
+        : locale === 'ja'
+          ? `LLM 呼び出しの失敗によりローカル静的解析へフォールバックしました（審査対象 ${staticAnalyzedFiles.length}/${reviewableFilesCount} ファイルを静的走査）：${degradedFromLlmError}`
+          : `Degraded to offline static analysis due to LLM error (${staticAnalyzedFiles.length}/${reviewableFilesCount} reviewable files scanned): ${degradedFromLlmError}`;
   } else if (completionStatus === 'partial') {
     completionNote =
       locale === 'zh'
         ? `部分审查 (${pct}%)：共 ${allKnownTotal} 个变更文件（${reviewableFilesCount} 个可审源码文件），完整深度审查 ${uniqueFull.length} 个，部分审查 ${uniquePartial.length} 个，跳过 ${skippedMap.size} 个。`
-        : `Partial Review (${pct}%): ${uniqueFull.length}/${reviewableFilesCount} reviewable files fully reviewed, ${uniquePartial.length} partial, ${skippedMap.size} skipped (out of ${allKnownTotal} total PR files).`;
+        : locale === 'ja'
+          ? `部分審査 (${pct}%)：変更ファイル ${allKnownTotal} 件（うち審査対象のソース ${reviewableFilesCount} 件）を、完全審査 ${uniqueFull.length} 件・部分審査 ${uniquePartial.length} 件・スキップ ${skippedMap.size} 件。`
+          : `Partial Review (${pct}%): ${uniqueFull.length}/${reviewableFilesCount} reviewable files fully reviewed, ${uniquePartial.length} partial, ${skippedMap.size} skipped (out of ${allKnownTotal} total PR files).`;
   } else {
     completionNote =
       locale === 'zh'
         ? isOfflineMode
           ? `静态规则全量覆盖 (${staticAnalyzedFiles.length}/${reviewableFilesCount} 个可审文件，跳过 ${skippedMap.size} 个非源码/锁文件)。`
           : `100% 完整审查 (${uniqueFull.length}/${reviewableFilesCount} 个可审源码文件全部覆盖${skippedMap.size > 0 ? `，另跳过 ${skippedMap.size} 个锁文件/二进制/纯重命名` : ''})。`
-        : isOfflineMode
+        : locale === 'ja'
+          ? isOfflineMode
+            ? `静的ルールによる全量カバレッジ（審査対象 ${staticAnalyzedFiles.length}/${reviewableFilesCount} ファイル、非ソース/ロックファイル ${skippedMap.size} 件を除外）。`
+            : `100% 完全審査（審査対象ソース ${uniqueFull.length}/${reviewableFilesCount} ファイルをすべてカバー${skippedMap.size > 0 ? `、ほかにロック/バイナリ/リネームのみ ${skippedMap.size} 件を除外` : ''}）。`
+          : isOfflineMode
           ? `100% static coverage (${staticAnalyzedFiles.length}/${reviewableFilesCount} reviewable files; ${skippedMap.size} non-source skipped).`
           : `100% complete review (${uniqueFull.length}/${reviewableFilesCount} reviewable files fully analyzed${skippedMap.size > 0 ? `, ${skippedMap.size} lock/binary/rename skipped` : ''}).`;
   }

@@ -107,15 +107,19 @@ export const CaseLauncher: React.FC<CaseLauncherProps> = ({
                 type="button"
                 onClick={onToggleReviewMode}
                 className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/50 bg-emerald-950/70 px-3 py-1 font-mono text-xs font-bold text-emerald-200 hover:border-emerald-300"
-                title={locale === 'zh' ? '点击切换快速审查 / 深度审查' : 'Click to toggle Fast / Deep review mode'}
+                title={locale === 'zh' ? '点击切换快速审查 / 深度审查' : locale === 'ja' ? 'クリックで高速審査 / 深度審査を切り替え' : 'Click to toggle Fast / Deep review mode'}
               >
                 {(agentConfig.reviewMode ?? 'deep') === 'deep'
                   ? locale === 'zh'
                     ? '深度审查 (Deep)'
-                    : 'Mode: Deep'
+                    : locale === 'ja'
+                      ? '深度審査 (Deep)'
+                      : 'Mode: Deep'
                   : locale === 'zh'
                     ? '快速审查 (Fast)'
-                    : 'Mode: Fast'}
+                    : locale === 'ja'
+                      ? '高速審査 (Fast)'
+                      : 'Mode: Fast'}
               </button>
             )}
             <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-400/40 bg-purple-950/70 px-3 py-1 text-xs font-bold text-purple-300">
@@ -127,7 +131,7 @@ export const CaseLauncher: React.FC<CaseLauncherProps> = ({
           <div>
             <div className="mb-2 flex flex-wrap items-center gap-3">
               <span className="inline-block -rotate-2 rounded-md border-2 border-yellow-300 bg-red-600 px-3 py-1 font-pixel text-xs tracking-wider text-white shadow-lg">
-                {locale === 'zh' ? '异议!' : 'OBJECTION!'}
+                {locale === 'zh' ? '异议!' : locale === 'ja' ? '異議あり!' : 'OBJECTION!'}
               </span>
               <h1 className="font-pixel text-2xl tracking-tight text-amber-300 sm:text-4xl">
                 Objection<span className="text-red-500">.git</span>
@@ -300,7 +304,11 @@ export const CaseLauncher: React.FC<CaseLauncherProps> = ({
             onSubmit={(e) => {
               e.preventDefault();
               if (!pasteDiff.trim()) return;
-              onStartPasted(pasteTitle.trim() || (locale === 'zh' ? '匿名代码公诉案' : 'Custom Code Trial'), pasteDiff);
+              onStartPasted(
+                pasteTitle.trim() ||
+                  (locale === 'zh' ? '匿名代码公诉案' : locale === 'ja' ? '匿名コード公訴事件' : 'Custom Code Trial'),
+                pasteDiff,
+              );
             }}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -315,7 +323,7 @@ export const CaseLauncher: React.FC<CaseLauncherProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    setPasteTitle(locale === 'zh' ? 'fix: 紧急登录接口' : 'fix');
+                    setPasteTitle(locale === 'zh' ? 'fix: 紧急登录接口' : locale === 'ja' ? 'fix: ログイン API 緊急修正' : 'fix');
                     setPasteDiff(CURSED_CODE_SAMPLE);
                   }}
                   className="rounded-md border border-red-500/50 bg-red-950/60 px-3 py-1.5 text-xs font-bold text-red-200 hover:bg-red-900/70"

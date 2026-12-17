@@ -27,6 +27,14 @@ interface AgentPipelineBarProps {
 }
 
 function localizeModelLabel(label: string, locale: Locale): string {
+  if (locale === 'ja') {
+    if (label.startsWith('Static AST/Regex Forensics')) return 'ローカル静的法医エンジン v2';
+    if (label === 'Offline Courtroom Director') return 'オフライン法廷演出エンジン';
+    if (label.startsWith('Canonical Verdict Engine') || label === 'Deterministic Verdict Engine') {
+      return '統一確定裁決エンジン v2';
+    }
+    return label;
+  }
   if (locale !== 'zh') return label;
   if (label.startsWith('Static AST/Regex Forensics')) return '本地静态法医引擎 v2';
   if (label === 'Offline Courtroom Director') return '离线庭审导演引擎';
@@ -37,11 +45,19 @@ function localizeModelLabel(label: string, locale: Locale): string {
 }
 
 function formatSummary(summary: string, locale: Locale): string {
-  let out = summary.replace(/NOT_GUILTY/g, locale === 'zh' ? '无罪' : 'NOT GUILTY');
   if (locale === 'zh') {
-    out = out.replace(/^GUILTY\b/, '有罪').replace(/^PROBATION\b/, '缓刑');
+    return summary
+      .replace(/NOT_GUILTY/g, '无罪')
+      .replace(/^GUILTY\b/, '有罪')
+      .replace(/^PROBATION\b/, '缓刑');
   }
-  return out;
+  if (locale === 'ja') {
+    return summary
+      .replace(/NOT_GUILTY/g, '無罪')
+      .replace(/^GUILTY\b/, '有罪')
+      .replace(/^PROBATION\b/, '執行猶予');
+  }
+  return summary.replace(/NOT_GUILTY/g, 'NOT GUILTY');
 }
 
 export const AgentPipelineBar: React.FC<AgentPipelineBarProps> = ({
@@ -64,7 +80,18 @@ export const AgentPipelineBar: React.FC<AgentPipelineBarProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-slate-400">
         <span className="inline-flex items-center gap-1.5 text-amber-300">
           <Cpu className="h-3.5 w-3.5" />
-          {isZh ? 'Objection.git V2 多智能体审查可观测台' : 'Objection.git V2 Agent Observability'}
+          {isZh
+            ? 'Objection.git V2 多智能体审查可观测台'
+            : locale === 'ja'
+              ? 'Objection.git V2 マルチエージェント審査モニター'
+              : 'Objection.git V2 Agent Observability'}
+        </span>
+        <span className="font-mono text-[10px] text-slate-500">
+          {isZh
+            ? '法医取证 → 检方起诉 → 辩方质询 → 法官裁决'
+            : locale === 'ja'
+              ? '証拠収集 → 起訴 → 反対尋問 → 判決'
+              : 'Clerk → Prosecutor → Defense → Judge'}
         </span>
 
         <div className="flex flex-wrap items-center gap-2 font-mono text-[10px]">
@@ -82,14 +109,20 @@ export const AgentPipelineBar: React.FC<AgentPipelineBarProps> = ({
               {coverage.completionStatus === 'complete'
                 ? isZh
                   ? `覆盖率 100% (${coverage.parsedFilesCount}/${coverage.reviewableFilesCount})`
-                  : `100% Covered (${coverage.parsedFilesCount}/${coverage.reviewableFilesCount})`
+                  : locale === 'ja'
+                    ? `カバレッジ 100% (${coverage.parsedFilesCount}/${coverage.reviewableFilesCount})`
+                    : `100% Covered (${coverage.parsedFilesCount}/${coverage.reviewableFilesCount})`
                 : coverage.completionStatus === 'partial'
                   ? isZh
                     ? `部分审查 ${Math.round(coverage.fileCoverageRatio * 100)}% (${coverage.llmReviewedFilesCount}/${coverage.reviewableFilesCount})`
-                    : `Partial ${Math.round(coverage.fileCoverageRatio * 100)}% (${coverage.llmReviewedFilesCount}/${coverage.reviewableFilesCount})`
+                    : locale === 'ja'
+                      ? `部分審査 ${Math.round(coverage.fileCoverageRatio * 100)}% (${coverage.llmReviewedFilesCount}/${coverage.reviewableFilesCount})`
+                      : `Partial ${Math.round(coverage.fileCoverageRatio * 100)}% (${coverage.llmReviewedFilesCount}/${coverage.reviewableFilesCount})`
                   : isZh
                     ? '离线降级模式'
-                    : 'Degraded Offline'}
+                    : locale === 'ja'
+                      ? 'オフライン縮退モード'
+                      : 'Degraded Offline'}
             </span>
           )}
 
@@ -97,7 +130,7 @@ export const AgentPipelineBar: React.FC<AgentPipelineBarProps> = ({
             <span className="inline-flex items-center gap-1 rounded border border-sky-500/30 bg-sky-950/40 px-2 py-0.5 text-sky-200">
               <Activity className="h-3 w-3" />
               {telemetry.reviewMode.toUpperCase()} · {telemetry.apiCallsCount}{' '}
-              {isZh ? '次调用' : 'calls'} · {telemetry.totalTokens.toLocaleString()} tok ·{' '}
+              {isZh ? '次调用' : locale === 'ja' ? '回呼び出し' : 'calls'} · {telemetry.totalTokens.toLocaleString()} tok ·{' '}
               {(telemetry.totalDurationMs / 1000).toFixed(1)}s
             </span>
           )}
@@ -108,7 +141,7 @@ export const AgentPipelineBar: React.FC<AgentPipelineBarProps> = ({
       {telemetry?.currentFile && (
         <div className="flex items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-amber-950/20 px-2.5 py-1.5 font-mono text-[11px] text-amber-200">
           <span className="truncate">
-            {isZh ? '正在审查文件：' : 'Reviewing file: '}
+            {isZh ? '正在审查文件：' : locale === 'ja' ? '審査中のファイル：' : 'Reviewing file: '}
             <strong className="text-white">{telemetry.currentFile}</strong>
           </span>
           <span className="shrink-0 text-[10px] text-amber-300">
@@ -174,7 +207,9 @@ export const AgentPipelineBar: React.FC<AgentPipelineBarProps> = ({
                 >
                   {isZh
                     ? `查看 ${coverage.skippedFiles.length} 个跳过文件原因`
-                    : `View ${coverage.skippedFiles.length} skipped file reason(s)`}
+                    : locale === 'ja'
+                      ? `スキップした ${coverage.skippedFiles.length} ファイルの理由を見る`
+                      : `View ${coverage.skippedFiles.length} skipped file reason(s)`}
                   {showSkipped ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
                 </button>
               )}
@@ -194,7 +229,7 @@ export const AgentPipelineBar: React.FC<AgentPipelineBarProps> = ({
 
           {failedCalls.length > 0 && (
             <div className="rounded-lg border border-rose-500/40 bg-rose-950/30 px-2.5 py-1.5 font-mono text-[10px] text-rose-200">
-              {isZh ? '模型调用异常记录：' : 'Model call errors: '}
+              {isZh ? '模型调用异常记录：' : locale === 'ja' ? 'モデル呼び出しの異常記録：' : 'Model call errors: '}
               {failedCalls.map((c, idx) => `${c.stage} (${c.error ?? 'failed'})`).join(' | ')}
             </div>
           )}

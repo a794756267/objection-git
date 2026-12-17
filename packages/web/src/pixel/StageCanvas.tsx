@@ -27,10 +27,11 @@ interface ConfettiParticle {
   size: number;
 }
 
-const CUT_IN_COPY: Record<CutInType, { en: string; zh: string; bg: string; border: string; text: string }> = {
+const CUT_IN_COPY: Record<CutInType, { en: string; zh: string; ja: string; bg: string; border: string; text: string }> = {
   OBJECTION: {
     en: 'OBJECTION!',
     zh: '异 议 ！',
+    ja: '異 議 あ り ！',
     bg: '#dc2626',
     border: '#fef08a',
     text: '#ffffff',
@@ -38,6 +39,7 @@ const CUT_IN_COPY: Record<CutInType, { en: string; zh: string; bg: string; borde
   HOLD_IT: {
     en: 'HOLD IT!',
     zh: '等 等 ！',
+    ja: '待 っ た ！',
     bg: '#0284c7',
     border: '#bae6fd',
     text: '#ffffff',
@@ -45,6 +47,7 @@ const CUT_IN_COPY: Record<CutInType, { en: string; zh: string; bg: string; borde
   TAKE_THAT: {
     en: 'TAKE THAT!',
     zh: '看 招 ！',
+    ja: '食 ら え ！',
     bg: '#ea580c',
     border: '#fde047',
     text: '#ffffff',
@@ -52,6 +55,7 @@ const CUT_IN_COPY: Record<CutInType, { en: string; zh: string; bg: string; borde
   GUILTY: {
     en: 'GUILTY!',
     zh: '有 罪 ！',
+    ja: '有 罪 ！',
     bg: '#991b1b',
     border: '#fca5a5',
     text: '#fef08a',
@@ -59,6 +63,7 @@ const CUT_IN_COPY: Record<CutInType, { en: string; zh: string; bg: string; borde
   NOT_GUILTY: {
     en: 'NOT GUILTY!',
     zh: '无 罪 ！',
+    ja: '無 罪 ！',
     bg: '#15803d',
     border: '#bbf7d0',
     text: '#fef08a',
@@ -80,7 +85,7 @@ function drawPixelBadgeBar(ctx: CanvasRenderingContext2D, integrityScore: number
   ctx.font = 'bold 7px monospace';
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
-  ctx.fillText(locale === 'zh' ? '清白值' : 'INTEGRITY', 11, 15.5);
+  ctx.fillText(locale === 'zh' ? '清白值' : locale === 'ja' ? '潔白値' : 'INTEGRITY', 11, 15.5);
   ctx.textBaseline = 'alphabetic';
 
   for (let i = 0; i < shields; i++) {
@@ -132,7 +137,12 @@ function drawCutInOverlay(
     ctx.strokeRect(-95, -25, 190, 50);
 
     ctx.fillStyle = '#09090b';
-    ctx.font = locale === 'zh' ? '900 28px "Noto Sans SC", sans-serif' : '900 24px monospace';
+    ctx.font =
+      locale === 'zh'
+        ? '900 28px "Noto Sans SC", sans-serif'
+        : locale === 'ja'
+          ? '900 28px "Noto Sans JP", sans-serif'
+          : '900 24px monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(label, 2, 2);
@@ -164,7 +174,12 @@ function drawCutInOverlay(
     ctx.fill();
     ctx.restore();
 
-    ctx.font = locale === 'zh' ? '900 28px "Noto Sans SC", sans-serif' : '900 23px monospace';
+    ctx.font =
+      locale === 'zh'
+        ? '900 28px "Noto Sans SC", sans-serif'
+        : locale === 'ja'
+          ? '900 28px "Noto Sans JP", sans-serif'
+          : '900 23px monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#09090b';

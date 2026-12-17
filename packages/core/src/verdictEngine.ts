@@ -373,12 +373,16 @@ export function computeCanonicalVerdict(params: CanonicalVerdictParams): Canonic
         ? [
             locale === 'zh'
               ? `本次审查覆盖未达 100%（${coverage?.completionNote ?? '部分文件未审'}），建议开启深度模式或补充上下文完成复核。`
-              : `Review coverage was incomplete (${coverage?.completionNote ?? 'partial coverage'}); re-run in Deep mode before merging.`,
+              : locale === 'ja'
+                ? `今回の審査カバレッジは 100% に達していません（${coverage?.completionNote ?? '一部ファイル未審査'}）。深度モードで再審査するか、文脈を補って再確認してください。`
+                : `Review coverage was incomplete (${coverage?.completionNote ?? 'partial coverage'}); re-run in Deep mode before merging.`,
           ]
         : [
             locale === 'zh'
               ? '未发现确凿代码缺陷，无需额外整改，准予合并。'
-              : 'No confirmed defects found—no remediation required.',
+              : locale === 'ja'
+                ? '確定したコード欠陥は見つかりませんでした。追加の改善は不要です——マージを許可します。'
+                : 'No confirmed defects found—no remediation required.',
           ];
 
   const defaultClosing =
@@ -390,7 +394,15 @@ export function computeCanonicalVerdict(params: CanonicalVerdictParams): Canonic
             ? `由于审查未完全覆盖全部可审文件（${coverage?.completionNote}），本庭依法不予签发完整无罪认证，暂判【缓刑复核】（${integrityScore}/100 · ${grade} 级）。`
             : `本庭确认 ${confirmed.length} 项非致命问题（清白值 ${integrityScore}/100 · ${grade} 级），宣判【缓刑合并】，请按优先级修复。`
           : `经全面取证与质证，未发现成立的重大缺陷（清白值 ${integrityScore}/100 · ${grade} 级），本庭宣判【无罪】！`
-      : verdict === 'GUILTY'
+      : locale === 'ja'
+        ? verdict === 'GUILTY'
+          ? `証拠は揃いました。確定した告発 ${confirmed.length} 件（潔白スコア ${integrityScore}/100 · ランク ${grade}）を認定し、被告コードを【有罪】と判決します。マージ申請は却下！閉廷！`
+          : verdict === 'PROBATION'
+            ? isIncompleteReview
+              ? `審査対象ファイルをすべて審査しきれていないため（${coverage?.completionNote}）、完全無罪の認定は行いません。本裁判所は【執行猶予付き再審査】（${integrityScore}/100 · ランク ${grade}）とします。閉廷！`
+              : `致命的ではない問題 ${confirmed.length} 件（潔白スコア ${integrityScore}/100 · ランク ${grade}）を認定し、【執行猶予付きマージ】を言い渡します。優先度順に修正してください。閉廷！`
+            : `全量の取証と反対尋問を経て、成立する重大欠陥は確認されませんでした（潔白スコア ${integrityScore}/100 · ランク ${grade}）。本裁判所は【無罪】を言い渡します！閉廷！`
+        : verdict === 'GUILTY'
         ? `Based on ${confirmed.length} confirmed finding(s) (Integrity ${integrityScore}/100 · Grade ${grade}), this court finds the diff GUILTY. Merge blocked!`
         : verdict === 'PROBATION'
           ? isIncompleteReview
@@ -413,13 +425,17 @@ export function computeCanonicalVerdict(params: CanonicalVerdictParams): Canonic
       confirmed[0]?.prosecutorArgument ||
       (locale === 'zh'
         ? '每一行变更都已置于显微镜之下，唯有真实证据能够说话。'
-        : 'Every changed hunk was placed under the microscope—only concrete evidence speaks in this court.'),
+        : locale === 'ja'
+          ? '変更されたすべての hunk は顕微鏡の下に置かれました。この法廷で語れるのは、具体的な証拠だけです。'
+          : 'Every changed hunk was placed under the microscope—only concrete evidence speaks in this court.'),
     defenseQuote:
       quotes?.defenseQuote ||
       confirmed[0]?.defenseExcuse ||
       (locale === 'zh'
         ? '所有缺乏代码上下文支撑的臆测指控均已被辩方驳回！'
-        : 'Every unsubstantiated accusation lacking code proof was struck from the record!'),
+        : locale === 'ja'
+          ? 'コード上の裏付けを欠く憶測の告発は、すべて弁護側が記録から抹消しました！'
+          : 'Every unsubstantiated accusation lacking code proof was struck from the record!'),
     judgeClosing: quotes?.judgeClosing || defaultClosing,
     remediationOrder:
       quotes?.remediationOrder && quotes.remediationOrder.length > 0 && confirmed.length > 0

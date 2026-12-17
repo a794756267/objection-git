@@ -69,6 +69,15 @@ export function getRoleNames(locale: Locale) {
       narrator: '书记官',
     };
   }
+  if (locale === 'ja') {
+    return {
+      judge: 'チューリング裁判長',
+      prosecutor: 'リント・御剣 (検事)',
+      defense: '成歩堂・ヴァイブ (弁護士)',
+      witness: 'Git Blame 証人',
+      narrator: '書記官',
+    };
+  }
   return {
     judge: 'Judge Turing',
     prosecutor: 'Lint Edgeworth',
@@ -90,7 +99,9 @@ export function buildOfflineTrialScript(input: CaseInput, locale: Locale): Trial
 
   const metadata: CaseMetadata = {
     id: `case-${Date.now()}`,
-    title: input.title?.trim() || (locale === 'zh' ? '匿名代码公诉案' : 'The Unnamed Diff Trial'),
+    title:
+      input.title?.trim() ||
+      (locale === 'zh' ? '匿名代码公诉案' : locale === 'ja' ? '匿名 diff 公訴事件' : 'The Unnamed Diff Trial'),
     source: input.source,
     repoName: input.repoName?.trim() || 'local/repository',
     refLabel: input.refLabel?.trim() || 'HEAD',
@@ -152,7 +163,9 @@ export function buildOfflineTrialScript(input: CaseInput, locale: Locale): Trial
     text:
       locale === 'zh'
         ? `肃静！最高代码法院现正式开庭审理案件 [${caseNumber}]：《${metadata.title}》。涉案仓库 ${metadata.repoName}（+${metadata.additions} / -${metadata.deletions} 行，共 ${metadata.filesChanged} 个文件）。`
-        : `Order! The Supreme Code Court is now in session for Case [${caseNumber}]: "${metadata.title}" from ${metadata.repoName} (+${metadata.additions} / -${metadata.deletions} across ${metadata.filesChanged} files).`,
+        : locale === 'ja'
+          ? `静粛に！最高コード裁判所、事件 [${caseNumber}]：「${metadata.title}」の公判を開廷します。被告リポジトリは ${metadata.repoName} (+${metadata.additions} / -${metadata.deletions} 行・${metadata.filesChanged} ファイル)。`
+          : `Order! The Supreme Code Court is now in session for Case [${caseNumber}]: "${metadata.title}" from ${metadata.repoName} (+${metadata.additions} / -${metadata.deletions} across ${metadata.filesChanged} files).`,
   });
 
   // Witness intro
@@ -164,7 +177,9 @@ export function buildOfflineTrialScript(input: CaseInput, locale: Locale): Trial
     text:
       locale === 'zh'
         ? `法官大人，我只是提交了一段普普通通的改动 "${metadata.commitMessage}"。本地跑得好好的，真不知道为什么要传唤我上庭……`
-        : `Your Honor, I just pushed a completely innocent change: "${metadata.commitMessage}". It worked on my machine—I swear!`,
+        : locale === 'ja'
+          ? `裁判長、私はただありふれた変更 "${metadata.commitMessage}" をプッシュしただけです。手元では普通に動いていたのに、どうして法廷に召喚されるのか……。`
+          : `Your Honor, I just pushed a completely innocent change: "${metadata.commitMessage}". It worked on my machine—I swear!`,
   });
 
   if (featuredEvidence.length === 0) {
@@ -178,7 +193,9 @@ export function buildOfflineTrialScript(input: CaseInput, locale: Locale): Trial
       text:
         locale === 'zh'
           ? '哼，嘴硬是没用的。让本检察官仔细检查一下法医书记员送来的 diff 证物……等等，怎么……'
-          : 'Hmph. Every developer says that. Let the prosecution examine the forensic diff packet... wait a second...',
+          : locale === 'ja'
+            ? 'フッ、強がりは無駄ですよ。法医書記官から届いた diff 証拠を、この検事が入念に検分してあげましょう……えっ、なぜ……。'
+            : 'Hmph. Every developer says that. Let the prosecution examine the forensic diff packet... wait a second...',
     });
 
     pushBeat({
@@ -190,7 +207,9 @@ export function buildOfflineTrialScript(input: CaseInput, locale: Locale): Trial
       text:
         locale === 'zh'
           ? '没有空 catch 块？没有硬编码密钥？甚至连一个 console.log 和 @ts-ignore 都没抓到？！这不可能！'
-          : 'No empty catch blocks? No hardcoded secrets? Not even a stray console.log or @ts-ignore?! Impossible!',
+          : locale === 'ja'
+            ? '空の catch ブロックなし？ハードコードされた秘密情報なし？console.log や @ts-ignore の一つすら見つからない！？ありえない！'
+            : 'No empty catch blocks? No hardcoded secrets? Not even a stray console.log or @ts-ignore?! Impossible!',
     });
 
     pushBeat({
@@ -205,7 +224,9 @@ export function buildOfflineTrialScript(input: CaseInput, locale: Locale): Trial
       text:
         locale === 'zh'
           ? '异议！御剑检察官，你手里的证物袋空空如也！我方当事人的代码整洁、安全、克制——这是一份足以放进教科书的 PR！'
-          : 'OBJECTION! Prosecutor Edgeworth, your evidence locker is completely empty! My client’s diff is clean, disciplined, and production-ready!',
+          : locale === 'ja'
+            ? '異議あり！御剣検事、その証拠袋は空っぽです！被告のコードは整然・安全・禁欲——教科書に載るレベルの PR です！'
+            : 'OBJECTION! Prosecutor Edgeworth, your evidence locker is completely empty! My client’s diff is clean, disciplined, and production-ready!',
     });
 
     pushBeat({
@@ -217,7 +238,9 @@ export function buildOfflineTrialScript(input: CaseInput, locale: Locale): Trial
       text:
         locale === 'zh'
           ? '呃啊……！（竟然被一份干干净净的 Commit 当庭反杀……我的完美起诉连胜纪录……）'
-          : 'Gah...! (Defeated in open court by... genuinely clean code?! My undefeated prosecution streak...!)',
+          : locale === 'ja'
+            ? 'ぐああ……！（まさか、どこまでも清潔なコミットに法廷で逆転されるとは……我が全勝の訴訟記録が……！）'
+            : 'Gah...! (Defeated in open court by... genuinely clean code?! My undefeated prosecution streak...!)',
     });
 
     pushBeat({
@@ -231,7 +254,9 @@ export function buildOfflineTrialScript(input: CaseInput, locale: Locale): Trial
       text:
         locale === 'zh'
           ? `本庭宣判：代码【无罪】！清白值 ${score}/100（${grade} 级）。准予立刻合并（LGTM），并授予“模范工程师”荣誉！`
-          : `This court finds the diff NOT GUILTY! Integrity Score: ${score}/100 (Grade ${grade}). Approved for immediate merge—LGTM!`,
+          : locale === 'ja'
+            ? `本判決は diff を【無罪】と認定します！潔白スコア ${score}/100 (ランク ${grade})。即時マージ (LGTM) を許可し、「模範エンジニア」の称号を授与します！`
+            : `This court finds the diff NOT GUILTY! Integrity Score: ${score}/100 (Grade ${grade}). Approved for immediate merge—LGTM!`,
     });
   } else {
     // Prosecutor opening statement
@@ -244,7 +269,9 @@ export function buildOfflineTrialScript(input: CaseInput, locale: Locale): Trial
       text:
         locale === 'zh'
           ? `“本地能跑”？多么熟悉又苍白的辩词！法医扫描仪刚在你的 Diff 里挖出了 ${evidence.length} 项铁证。今天，本庭就要把这段代码的真面目公之于众！`
-          : `"Worked on my machine"? How tragically cliché. Forensics just uncovered ${evidence.length} counts of engineering misconduct in this diff. Prepare yourself, defense!`,
+          : locale === 'ja'
+            ? `「手元では動く」？聞き飽きた無力な弁解ですね！法医スキャナーが、この diff から${evidence.length} 件の揺るぎない証拠を掘り出しました。今日、この法廷でコードの正体を白日のもとに晒します！`
+            : `"Worked on my machine"? How tragically cliché. Forensics just uncovered ${evidence.length} counts of engineering misconduct in this diff. Prepare yourself, defense!`,
     });
 
     featuredEvidence.forEach((item, index) => {
@@ -266,7 +293,9 @@ export function buildOfflineTrialScript(input: CaseInput, locale: Locale): Trial
         text:
           locale === 'zh'
             ? `【证物 ${item.id} · ${item.filePath}:${item.lineStart}】指控罪名：${item.title}！${item.prosecutorArgument}`
-            : `[Exhibit ${item.id} · ${item.filePath}:${item.lineStart}] Charge: ${item.title}! ${item.prosecutorArgument}`,
+            : locale === 'ja'
+              ? `【証拠品 ${item.id} · ${item.filePath}:${item.lineStart}】起訴罪名：${item.title}！${item.prosecutorArgument}`
+              : `[Exhibit ${item.id} · ${item.filePath}:${item.lineStart}] Charge: ${item.title}! ${item.prosecutorArgument}`,
       });
 
       // Defense responds (with interactive judge gavel on key exhibits)
@@ -286,19 +315,31 @@ export function buildOfflineTrialScript(input: CaseInput, locale: Locale): Trial
               prompt:
                 locale === 'zh'
                   ? `法官大人，针对证物 ${item.id}（${item.title}），您的裁量意见是？`
-                  : `Your Honor, how do you rule on Exhibit ${item.id} (${item.title})?`,
-              sustainLabel: locale === 'zh' ? '维持指控 (Confirmed)' : 'Confirm Finding',
-              overruleLabel: locale === 'zh' ? '驳回误报 (Reject FP)' : 'Dismiss as False Positive',
+                  : locale === 'ja'
+                    ? `裁判長、証拠品 ${item.id}（${item.title}）について、いかが裁決なさいますか？`
+                    : `Your Honor, how do you rule on Exhibit ${item.id} (${item.title})?`,
+              sustainLabel:
+                locale === 'zh' ? '维持指控 (Confirmed)' : locale === 'ja' ? '告発を維持 (Confirmed)' : 'Confirm Finding',
+              overruleLabel:
+                locale === 'zh'
+                  ? '驳回误报 (Reject FP)'
+                  : locale === 'ja'
+                    ? '誤検知として棄却 (Reject FP)'
+                    : 'Dismiss as False Positive',
               sustainDelta: 0,
               overruleDelta: 0,
               sustainReply:
                 locale === 'zh'
                   ? '图灵大法官：指控成立！这段代码绝不能蒙混过关！'
-                  : 'Judge Turing: Sustained! The court will not tolerate such reckless code!',
+                  : locale === 'ja'
+                    ? 'チューリング裁判長：指控成立！このコードを野放しにはできません！'
+                    : 'Judge Turing: Sustained! The court will not tolerate such reckless code!',
               overruleReply:
                 locale === 'zh'
                   ? '图灵大法官：采纳辩方意见，已将该证物标记为驳回！'
-                  : 'Judge Turing: Overruled! Exhibit dismissed from active charges.',
+                  : locale === 'ja'
+                    ? 'チューリング裁判長：弁護側の主張を採用し、当該証拠品を棄却とします！'
+                    : 'Judge Turing: Overruled! Exhibit dismissed from active charges.',
             }
           : undefined,
       });
@@ -321,11 +362,17 @@ export function buildOfflineTrialScript(input: CaseInput, locale: Locale): Trial
             : verdict === 'PROBATION'
               ? `本庭宣判【缓刑合并（带耻辱标签）】！清白值 ${score}/100（${grade} 级）。虽无致命死罪，但技术债累累，限期一周内还清！`
               : `经过审慎合议，本庭宣判【无罪】！清白值 ${score}/100（${grade} 级）。瑕疵微不足道，准予合并！`
-          : verdict === 'GUILTY'
-            ? `The evidence is overwhelming! This court finds the diff GUILTY! Integrity Score: ${score}/100 (Grade ${grade}). Merge BLOCKED until all remediation orders are fulfilled!`
-            : verdict === 'PROBATION'
-              ? `This court sentences this diff to PROBATION (Merge with Shame)! Integrity Score: ${score}/100 (Grade ${grade}). Clean up the tech debt next sprint!`
-              : `After careful deliberation, this court finds the diff NOT GUILTY! Integrity Score: ${score}/100 (Grade ${grade}). Approved to merge!`,
+          : locale === 'ja'
+            ? verdict === 'GUILTY'
+              ? `証拠確実！本裁判所は被告コードを【有罪】と判決します！最終潔白スコア ${score}/100 (ランク ${grade})。マージ申請を即時却下し、改善命令を一項目ずつ履行したうえで再審！`
+              : verdict === 'PROBATION'
+                ? `本判決は【執行猶予付きマージ (不名誉ラベル付き)】！潔白スコア ${score}/100 (ランク ${grade})。致命傷はないものの技術的負債が山積——1 週間以内の完済を命じます！`
+                : `慎重な評議の結果、本裁判所は【無罪】と判決します！潔白スコア ${score}/100 (ランク ${grade})。瑕疵は軽微、マージを許可します！`
+            : verdict === 'GUILTY'
+              ? `The evidence is overwhelming! This court finds the diff GUILTY! Integrity Score: ${score}/100 (Grade ${grade}). Merge BLOCKED until all remediation orders are fulfilled!`
+              : verdict === 'PROBATION'
+                ? `This court sentences this diff to PROBATION (Merge with Shame)! Integrity Score: ${score}/100 (Grade ${grade}). Clean up the tech debt next sprint!`
+                : `After careful deliberation, this court finds the diff NOT GUILTY! Integrity Score: ${score}/100 (Grade ${grade}). Approved to merge!`,
     });
   }
 
@@ -333,13 +380,16 @@ export function buildOfflineTrialScript(input: CaseInput, locale: Locale): Trial
   const agentTrace: AgentTraceEntry[] = [
     {
       stage: 'clerk',
-      roleLabel: locale === 'zh' ? '法医书记员 (本地静态引擎)' : 'Forensic Clerk (Local Engine)',
+      roleLabel:
+        locale === 'zh' ? '法医书记员 (本地静态引擎)' : locale === 'ja' ? '法医書記官 (ローカル静的エンジン)' : 'Forensic Clerk (Local Engine)',
       modelLabel: 'Static AST/Regex Forensics v2',
       status: 'done',
       summary:
         locale === 'zh'
           ? `解析 ${parsed.files.length}/${totalKnownFiles} 个文件，有效证物 ${evidence.length} 项（过滤噪音 ${rawStatic.length - evidence.length} 项）`
-          : `Parsed ${parsed.files.length}/${totalKnownFiles} files, ${evidence.length} active exhibits (${rawStatic.length - evidence.length} noise filtered)`,
+          : locale === 'ja'
+            ? `${parsed.files.length}/${totalKnownFiles} ファイルを解析、有効な証拠品 ${evidence.length} 件（ノイズ ${rawStatic.length - evidence.length} 件を除外）`
+            : `Parsed ${parsed.files.length}/${totalKnownFiles} files, ${evidence.length} active exhibits (${rawStatic.length - evidence.length} noise filtered)`,
       durationMs: Math.max(1, elapsed),
       filesProcessed: parsed.files.length,
       filesTotal: totalKnownFiles,
@@ -352,7 +402,9 @@ export function buildOfflineTrialScript(input: CaseInput, locale: Locale): Trial
       summary:
         locale === 'zh'
           ? `围绕 ${featuredEvidence.length} 项核心证物构建起诉书`
-          : `Prepared indictment around ${featuredEvidence.length} key exhibits`,
+          : locale === 'ja'
+            ? `主要証拠品 ${featuredEvidence.length} 件を軸に起訴状を作成`
+            : `Prepared indictment around ${featuredEvidence.length} key exhibits`,
       durationMs: 1,
     },
     {
@@ -361,7 +413,7 @@ export function buildOfflineTrialScript(input: CaseInput, locale: Locale): Trial
       modelLabel: 'Offline Courtroom Director',
       status: 'done',
       summary:
-        locale === 'zh' ? '完成当庭辩护话术与反转节点编排' : 'Prepared defense arguments and counter-objections',
+        locale === 'zh' ? '完成当庭辩护话术与反转节点编排' : locale === 'ja' ? '法廷弁論と逆転の幕立てを準備' : 'Prepared defense arguments and counter-objections',
       durationMs: 1,
     },
     {

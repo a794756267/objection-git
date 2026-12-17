@@ -64,7 +64,7 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
       return (
         <span className="inline-flex items-center gap-1 rounded border border-emerald-500/40 bg-emerald-950/70 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
           <CheckCircle2 className="h-3 w-3" />
-          {isZh ? '已确认 (Confirmed)' : 'Confirmed'}
+          {isZh ? '已确认 (Confirmed)' : locale === 'ja' ? '確定 (Confirmed)' : 'Confirmed'}
         </span>
       );
     }
@@ -72,7 +72,7 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
       return (
         <span className="inline-flex items-center gap-1 rounded border border-slate-600 bg-slate-800 px-2 py-0.5 font-mono text-[10px] font-bold text-slate-300">
           <XCircle className="h-3 w-3 text-rose-400" />
-          {isZh ? '已驳回 (Rejected FP)' : 'Rejected FP'}
+          {isZh ? '已驳回 (Rejected FP)' : locale === 'ja' ? '棄却 (Rejected FP)' : 'Rejected FP'}
         </span>
       );
     }
@@ -80,7 +80,7 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
       return (
         <span className="inline-flex items-center gap-1 rounded border border-amber-500/40 bg-amber-950/70 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-200">
           <HelpCircle className="h-3 w-3" />
-          {isZh ? '证据待补充 (Uncertain)' : 'Uncertain'}
+          {isZh ? '证据待补充 (Uncertain)' : locale === 'ja' ? '証拠待ち (Uncertain)' : 'Uncertain'}
         </span>
       );
     }
@@ -106,12 +106,14 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
             <p className="mt-0.5 text-[11px] text-slate-400">
               {isZh
                 ? '可逐条采纳、驳回、调整严重度或发起重审（幂等计算，不会重复刷分）'
-                : 'Idempotent Human-in-the-Loop controls: accept, dismiss FPs, adjust severity, or re-verify'}
+                : locale === 'ja'
+                  ? '1 件ずつ採用・棄却・深刻度の変更・再審査ができます（冪等な計算なので、スコアが二重に減ることはありません）'
+                  : 'Idempotent Human-in-the-Loop controls: accept, dismiss FPs, adjust severity, or re-verify'}
             </p>
           </div>
           <button
             type="button"
-            aria-label={isZh ? '关闭证物袋' : 'Close Evidence Locker'}
+            aria-label={locale === 'zh' ? '关闭证物袋' : locale === 'ja' ? '証拠品ロッカーを閉じる' : 'Close Evidence Locker'}
             onClick={onClose}
             className="rounded-lg border border-slate-700 p-1.5 text-slate-300 hover:border-amber-400 hover:text-white"
           >
@@ -131,7 +133,7 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
                   : 'bg-slate-800 text-slate-300 hover:text-white'
               }`}
             >
-              {isZh ? `有效证物 (${evidence.length})` : `Active Findings (${evidence.length})`}
+              {isZh ? `有效证物 (${evidence.length})` : locale === 'ja' ? `有効な証拠品 (${evidence.length})` : `Active Findings (${evidence.length})`}
             </button>
             <button
               type="button"
@@ -144,7 +146,9 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
             >
               {isZh
                 ? `完整审计台账 (${fullList.length} · 含已驳回 ${rejectedTotal})`
-                : `Full Audit Ledger (${fullList.length} · ${rejectedTotal} rejected)`}
+                : locale === 'ja'
+                  ? `監査台帳 全体 (${fullList.length} · 棄却済み ${rejectedTotal})`
+                  : `Full Audit Ledger (${fullList.length} · ${rejectedTotal} rejected)`}
             </button>
           </div>
         ) : null}
@@ -188,7 +192,13 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
                             : item.severity === 'major'
                               ? '较重'
                               : '轻微'
-                          : item.severity}
+                          : locale === 'ja'
+                            ? item.severity === 'critical'
+                              ? '重罪'
+                              : item.severity === 'major'
+                                ? '重大'
+                                : '軽微'
+                            : item.severity}
                       </span>
                       {renderStatusBadge(item.verificationStatus)}
                       <span className="rounded bg-slate-800/80 px-2 py-0.5 font-mono text-[10px] text-slate-300">
@@ -196,7 +206,7 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
                       </span>
                       {currentOverride && (
                         <span className="rounded border border-purple-400/50 bg-purple-950/70 px-1.5 py-0.5 font-mono text-[10px] font-bold text-purple-200">
-                          {isZh ? '人工裁量' : 'Human Override'}
+                          {isZh ? '人工裁量' : locale === 'ja' ? '人の裁量' : 'Human Override'}
                         </span>
                       )}
                     </div>
@@ -217,7 +227,7 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
                       {item.triggerCondition && (
                         <div className="text-slate-300">
                           <span className="font-bold text-rose-300">
-                            {isZh ? '触发条件：' : 'Trigger: '}
+                            {isZh ? '触发条件：' : locale === 'ja' ? '発火条件：' : 'Trigger: '}
                           </span>
                           {item.triggerCondition}
                         </div>
@@ -225,7 +235,7 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
                       {item.prosecutorArgument && (
                         <div className="text-slate-300">
                           <span className="font-bold text-rose-400">
-                            {isZh ? '检方指控：' : 'Prosecutor: '}
+                            {isZh ? '检方指控：' : locale === 'ja' ? '検察の告発：' : 'Prosecutor: '}
                           </span>
                           {item.prosecutorArgument}
                         </div>
@@ -233,7 +243,7 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
                       {(item.defenseVerdictReason || item.defenseExcuse) && (
                         <div className="text-slate-300">
                           <span className="font-bold text-sky-400">
-                            {isZh ? '辩方质证：' : 'Defense Verification: '}
+                            {isZh ? '辩方质证：' : locale === 'ja' ? '弁護側の質証：' : 'Defense Verification: '}
                           </span>
                           {item.defenseVerdictReason || item.defenseExcuse}
                         </div>
@@ -286,7 +296,7 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
                               : 'border-slate-700 bg-slate-800 text-slate-200 hover:border-emerald-400'
                           }`}
                         >
-                          {isZh ? '采纳指控' : 'Accept'}
+                          {isZh ? '采纳指控' : locale === 'ja' ? '告発を採用' : 'Accept'}
                         </button>
                         <button
                           type="button"
@@ -297,7 +307,7 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
                               : 'border-slate-700 bg-slate-800 text-slate-200 hover:border-rose-400'
                           }`}
                         >
-                          {isZh ? '驳回误报' : 'Reject FP'}
+                          {isZh ? '驳回误报' : locale === 'ja' ? '誤検知を棄却' : 'Reject FP'}
                         </button>
                         <button
                           type="button"
@@ -313,11 +323,11 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
                               : 'border-slate-700 bg-slate-800 text-slate-200 hover:border-amber-400'
                           }`}
                         >
-                          {isZh ? '证据不足' : 'Uncertain'}
+                          {isZh ? '证据不足' : locale === 'ja' ? '証拠不十分' : 'Uncertain'}
                         </button>
 
                         <select
-                          aria-label={isZh ? '调整严重程度' : 'Adjust Severity'}
+                          aria-label={isZh ? '调整严重程度' : locale === 'ja' ? '深刻度を調整' : 'Adjust Severity'}
                           value={currentOverride?.overrideSeverity ?? item.severity}
                           onChange={(e) =>
                             onUpdateOverride(item.id, {
@@ -330,9 +340,9 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
                           }
                           className="rounded border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-[10px] text-slate-200 focus:border-amber-400 focus:outline-none"
                         >
-                          <option value="critical">{isZh ? '高危 (Critical)' : 'Critical'}</option>
-                          <option value="major">{isZh ? '较重 (Major)' : 'Major'}</option>
-                          <option value="minor">{isZh ? '轻微 (Minor)' : 'Minor'}</option>
+                          <option value="critical">{isZh ? '高危 (Critical)' : locale === 'ja' ? '重罪 (Critical)' : 'Critical'}</option>
+                          <option value="major">{isZh ? '较重 (Major)' : locale === 'ja' ? '重大 (Major)' : 'Major'}</option>
+                          <option value="minor">{isZh ? '轻微 (Minor)' : locale === 'ja' ? '軽微 (Minor)' : 'Minor'}</option>
                         </select>
                       </div>
 
@@ -349,7 +359,7 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
                             ) : (
                               <RefreshCw className="h-3 w-3" />
                             )}
-                            {isZh ? '重审此项' : 'Re-review'}
+                            {isZh ? '重审此项' : locale === 'ja' ? 'この項目を再審査' : 'Re-review'}
                           </button>
                         )}
                         {currentOverride && (
@@ -357,7 +367,7 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
                             type="button"
                             onClick={() => onUpdateOverride(item.id, null)}
                             className="inline-flex items-center gap-1 rounded border border-slate-700 px-2 py-1 text-slate-400 hover:text-white"
-                            title={isZh ? '恢复 AI 原始判定' : 'Reset to AI original ruling'}
+                            title={isZh ? '恢复 AI 原始判定' : locale === 'ja' ? 'AI の元の判定に戻す' : 'Reset to AI original ruling'}
                           >
                             <RotateCcw className="h-3 w-3" />
                           </button>
